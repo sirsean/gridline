@@ -1,0 +1,25 @@
+<resources>
+    <string name="open_count_label">opens</string>
+    <integer name="default_home_revision">1</integer>
+    <string name="prime_video_package" translatable="false">com.amazon.firebat</string>
+    <string-array name="default_pins">
+        <item>com.amazon.firetv.youtube</item>
+        <item>com.amazon.firetv.youtube.tv</item>
+        <item>com.netflix.ninja</item>
+        <item>com.disney.disneyplus</item>
+        <item>com.bamnetworks.mobile.android.gameday.atbat</item>
+        <item>com.chsn</item>
+        <item>com.plexapp.android</item>
+        <item>@string/prime_video_package</item>
+    </string-array>
+    <string-array name="default_pin_labels">
+        <item>YouTube</item>
+        <item>YouTube TV</item>
+        <item>Netflix</item>
+        <item>Disney+</item>
+        <item>MLB</item>
+        <item>CHSN</item>
+        <item>Plex</item>
+        <item>Prime Video</item>
+    </string-array>
+</resources>

@@ -1,0 +1,30 @@
+# Local signing, ADB recovery, TV screenshots, and private configuration
+.local/
+.env
+.env.*
+*.keystore
+*.jks
+*.pass
+*.p12
+*.pem
+*.key
+adbkey*
+
+# Build and test products
+build/
+*.apk
+*.idsig
+*.class
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+node_modules/
+
+# Captures and generated, self-contained wallpaper comparisons
+/preview/*-on-tv.png
+/preview/*-concept.png
+/preview/popularity-zero.png
+/preview/*/comparison.png
+/preview/*/loading-check.json
+/preview/*/index.html

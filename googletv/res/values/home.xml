@@ -1,0 +1,28 @@
+<resources>
+    <string name="open_count_label">opens in the last 30 days</string>
+    <integer name="default_home_revision">2</integer>
+    <string-array name="default_pins">
+        <item>com.google.android.youtube.tv</item>
+        <item>com.google.android.youtube.tvunplugged</item>
+        <item>com.netflix.ninja</item>
+        <item>com.apple.atve.androidtv.appletv</item>
+        <item>com.disney.disneyplus</item>
+        <item>com.bamnetworks.mobile.android.gameday.atbat</item>
+        <item>com.chsn</item>
+        <item>com.amazon.amazonvideo.livingroom</item>
+        <item>com.plexapp.android</item>
+        <item>input:com.tcl.tvinput/.TvPassThroughService/HW15</item>
+    </string-array>
+    <string-array name="default_pin_labels">
+        <item>YouTube</item>
+        <item>YouTube TV</item>
+        <item>Netflix</item>
+        <item>Apple TV</item>
+        <item>Disney+</item>
+        <item>MLB</item>
+        <item>CHSN</item>
+        <item>Prime Video</item>
+        <item>Plex</item>
+        <item>HDMI 1</item>
+    </string-array>
+</resources>

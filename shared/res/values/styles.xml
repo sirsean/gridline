@@ -1,0 +1,12 @@
+<resources>
+    <style name="GridlineTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">@font/share_tech_mono</item>
+        <item name="android:colorAccent">#F4DE17</item>
+        <item name="android:windowBackground">#080A0B</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>
