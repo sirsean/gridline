@@ -85,4 +85,10 @@ for directory in preview/*/; do
 done
 ```
 
-Share Tech Mono is bundled in [shared/res/font](shared/res/font) with its [SIL Open Font License](shared/res/raw/share_tech_mono_ofl.txt). The checked-in icon and banner can be regenerated intentionally with JDK 21 via `java -Djava.awt.headless=true tools/CreateAssets.java .`.
+The checked-in icon and banner can be regenerated intentionally with JDK 21 via `java -Djava.awt.headless=true tools/CreateAssets.java .`.
+
+## License
+
+Gridline is distributed under the [MIT License](LICENSE).
+
+The bundled [Share Tech Mono font](shared/res/font) is licensed separately under the [SIL Open Font License 1.1](shared/res/raw/share_tech_mono_ofl.txt).
