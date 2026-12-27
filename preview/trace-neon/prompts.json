@@ -1,0 +1,47 @@
+{
+  "tool": "Built-in image_gen",
+  "purpose": "Recolor four Trace wallpaper variants to neon magenta and green for selection.",
+  "sharedPrompt": "Use case: lighting-weather / precise color edit. Input image 1 is the EDIT TARGET. Recolor this existing 16:9 black circuit-board wallpaper. Preserve the exact composition, circuit routing, placement, geometry, line thickness, number and positions of vias, all black negative space, background texture, framing, and resolution. Change only the circuit-line color palette and subtle emitted light: replace the yellow/gold signal paths with electric NEON MAGENTA (#ff21c4); replace graphite/grey circuit traces with luminous GREEN ranging from subdued deep green to a few brighter acid-green (#63ff3f) accents. Tiny cyan dots become green or magenta. Make the magenta/green visibly neon, with a fine restrained glow hugging the lines; keep the many secondary green traces dim enough that this remains a premium dark TV launcher wallpaper. Keep the broad near-black center dark and untouched. Avoid heavy bloom, fog, broad gradients, filled bright areas, yellow, grey linework, cyan, white, text, letters, numbers, logos, UI, icons, app cards, new components, or any new pattern. Output one full landscape wallpaper, not a collage.",
+  "variants": [
+    {
+      "id": "1",
+      "code": "C1",
+      "name": "Sparse",
+      "file": "c1-sparse-magenta-green.png",
+      "source": "c1-sparse.png",
+      "description": "Minimal magenta paths, sparse green branches.",
+      "reference": "../trace-variants/c1-sparse.png",
+      "fullPrompt": "Use case: lighting-weather / precise color edit. Input image 1 is the EDIT TARGET. Recolor this existing 16:9 black circuit-board wallpaper. Preserve the exact composition, circuit routing, placement, geometry, line thickness, number and positions of vias, all black negative space, background texture, framing, and resolution. Change only the circuit-line color palette and subtle emitted light: replace the yellow/gold signal paths with electric NEON MAGENTA (#ff21c4); replace graphite/grey circuit traces with luminous GREEN ranging from subdued deep green to a few brighter acid-green (#63ff3f) accents. Tiny cyan dots become green or magenta. Make the magenta/green visibly neon, with a fine restrained glow hugging the lines; keep the many secondary green traces dim enough that this remains a premium dark TV launcher wallpaper. Keep the broad near-black center dark and untouched. Avoid heavy bloom, fog, broad gradients, filled bright areas, yellow, grey linework, cyan, white, text, letters, numbers, logos, UI, icons, app cards, new components, or any new pattern. Output one full landscape wallpaper, not a collage.\nTarget variant: C1 Sparse. Retain this target's unique routing exactly."
+    },
+    {
+      "id": "2",
+      "code": "C2",
+      "name": "Microtrace",
+      "file": "c2-microtrace-magenta-green.png",
+      "source": "c2-microtrace.png",
+      "description": "Fine green circuitry with narrow magenta signals.",
+      "reference": "../trace-variants/c2-microtrace.png",
+      "fullPrompt": "Use case: lighting-weather / precise color edit. Input image 1 is the EDIT TARGET. Recolor this existing 16:9 black circuit-board wallpaper. Preserve the exact composition, circuit routing, placement, geometry, line thickness, number and positions of vias, all black negative space, background texture, framing, and resolution. Change only the circuit-line color palette and subtle emitted light: replace the yellow/gold signal paths with electric NEON MAGENTA (#ff21c4); replace graphite/grey circuit traces with luminous GREEN ranging from subdued deep green to a few brighter acid-green (#63ff3f) accents. Tiny cyan dots become green or magenta. Make the magenta/green visibly neon, with a fine restrained glow hugging the lines; keep the many secondary green traces dim enough that this remains a premium dark TV launcher wallpaper. Keep the broad near-black center dark and untouched. Avoid heavy bloom, fog, broad gradients, filled bright areas, yellow, grey linework, cyan, white, text, letters, numbers, logos, UI, icons, app cards, new components, or any new pattern. Output one full landscape wallpaper, not a collage.\nTarget variant: C2 Microtrace. Retain this target's unique routing exactly."
+    },
+    {
+      "id": "3",
+      "code": "C3",
+      "name": "Bus lines",
+      "file": "c3-bus-lines-magenta-green.png",
+      "source": "c3-bus-lines.png",
+      "description": "Bold magenta rails and larger green paths.",
+      "reference": "../trace-variants/c3-bus-lines.png",
+      "fullPrompt": "Use case: lighting-weather / precise color edit. Input image 1 is the EDIT TARGET. Recolor this existing 16:9 black circuit-board wallpaper. Preserve the exact composition, circuit routing, placement, geometry, line thickness, number and positions of vias, all black negative space, background texture, framing, and resolution. Change only the circuit-line color palette and subtle emitted light: replace the yellow/gold signal paths with electric NEON MAGENTA (#ff21c4); replace graphite/grey circuit traces with luminous GREEN ranging from subdued deep green to a few brighter acid-green (#63ff3f) accents. Tiny cyan dots become green or magenta. Make the magenta/green visibly neon, with a fine restrained glow hugging the lines; keep the many secondary green traces dim enough that this remains a premium dark TV launcher wallpaper. Keep the broad near-black center dark and untouched. Avoid heavy bloom, fog, broad gradients, filled bright areas, yellow, grey linework, cyan, white, text, letters, numbers, logos, UI, icons, app cards, new components, or any new pattern. Output one full landscape wallpaper, not a collage.\nTarget variant: C3 Bus lines. Retain this target's unique routing exactly."
+    },
+    {
+      "id": "4",
+      "code": "C4",
+      "name": "Offset",
+      "file": "c4-offset-magenta-green.png",
+      "source": "c4-offset.png",
+      "description": "Magenta and green concentrated at opposite corners.",
+      "reference": "../trace-variants/c4-offset.png",
+      "fullPrompt": "Use case: lighting-weather / precise color edit. Input image 1 is the EDIT TARGET. Recolor this existing 16:9 black circuit-board wallpaper. Preserve the exact composition, circuit routing, placement, geometry, line thickness, number and positions of vias, all black negative space, background texture, framing, and resolution. Change only the circuit-line color palette and subtle emitted light: replace the yellow/gold signal paths with electric NEON MAGENTA (#ff21c4); replace graphite/grey circuit traces with luminous GREEN ranging from subdued deep green to a few brighter acid-green (#63ff3f) accents. Tiny cyan dots become green or magenta. Make the magenta/green visibly neon, with a fine restrained glow hugging the lines; keep the many secondary green traces dim enough that this remains a premium dark TV launcher wallpaper. Keep the broad near-black center dark and untouched. Avoid heavy bloom, fog, broad gradients, filled bright areas, yellow, grey linework, cyan, white, text, letters, numbers, logos, UI, icons, app cards, new components, or any new pattern. Output one full landscape wallpaper, not a collage.\nTarget variant: C4 Offset. Retain this target's unique routing exactly."
+    }
+  ]
+}

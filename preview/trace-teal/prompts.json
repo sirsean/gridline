@@ -1,0 +1,47 @@
+{
+  "tool": "Built-in image_gen",
+  "purpose": "Replace green with neon teal in all four magenta Trace wallpaper variants.",
+  "sharedPrompt": "Use case: precise-object-edit (color-only edit). Input image 1 is the EDIT TARGET, a magenta-and-green circuit-board wallpaper. Change ONLY the green portions to vivid NEON TEAL / TURQUOISE, with a distinctly blue-green hue around #00F5D4 (not lime green, not plain blue). Replace every green trace, green via, green dot and its green glow with matching teal, preserving each original line's brightness hierarchy and keeping the same small restrained neon glow. Leave ALL MAGENTA paths and magenta nodes exactly as they are, including their brightness and glow. Keep the black background, all negative space, composition, line geometry, routing, line widths, framing and resolution unchanged. This is a strict palette swap, not a redesign. Do not add any lines, nodes, components, text, labels, logos, UI, gradients or objects. Do not introduce yellow or green. Keep the broad near-black center untouched. Output one full 16:9 landscape wallpaper, not a contact sheet.",
+  "variants": [
+    {
+      "id": "1",
+      "code": "C1",
+      "name": "Sparse",
+      "file": "c1-sparse-magenta-teal.png",
+      "source": "c1-sparse-magenta-green.png",
+      "description": "Minimal magenta paths, sparse neon teal branches.",
+      "reference": "../trace-neon/c1-sparse-magenta-green.png",
+      "fullPrompt": "Use case: precise-object-edit (color-only edit). Input image 1 is the EDIT TARGET, a magenta-and-green circuit-board wallpaper. Change ONLY the green portions to vivid NEON TEAL / TURQUOISE, with a distinctly blue-green hue around #00F5D4 (not lime green, not plain blue). Replace every green trace, green via, green dot and its green glow with matching teal, preserving each original line's brightness hierarchy and keeping the same small restrained neon glow. Leave ALL MAGENTA paths and magenta nodes exactly as they are, including their brightness and glow. Keep the black background, all negative space, composition, line geometry, routing, line widths, framing and resolution unchanged. This is a strict palette swap, not a redesign. Do not add any lines, nodes, components, text, labels, logos, UI, gradients or objects. Do not introduce yellow or green. Keep the broad near-black center untouched. Output one full 16:9 landscape wallpaper, not a contact sheet.\nTarget variant: C1 Sparse."
+    },
+    {
+      "id": "2",
+      "code": "C2",
+      "name": "Microtrace",
+      "file": "c2-microtrace-magenta-teal.png",
+      "source": "c2-microtrace-magenta-green.png",
+      "description": "Fine neon teal circuitry with narrow magenta signals.",
+      "reference": "../trace-neon/c2-microtrace-magenta-green.png",
+      "fullPrompt": "Use case: precise-object-edit (color-only edit). Input image 1 is the EDIT TARGET, a magenta-and-green circuit-board wallpaper. Change ONLY the green portions to vivid NEON TEAL / TURQUOISE, with a distinctly blue-green hue around #00F5D4 (not lime green, not plain blue). Replace every green trace, green via, green dot and its green glow with matching teal, preserving each original line's brightness hierarchy and keeping the same small restrained neon glow. Leave ALL MAGENTA paths and magenta nodes exactly as they are, including their brightness and glow. Keep the black background, all negative space, composition, line geometry, routing, line widths, framing and resolution unchanged. This is a strict palette swap, not a redesign. Do not add any lines, nodes, components, text, labels, logos, UI, gradients or objects. Do not introduce yellow or green. Keep the broad near-black center untouched. Output one full 16:9 landscape wallpaper, not a contact sheet.\nTarget variant: C2 Microtrace."
+    },
+    {
+      "id": "3",
+      "code": "C3",
+      "name": "Bus lines",
+      "file": "c3-bus-lines-magenta-teal.png",
+      "source": "c3-bus-lines-magenta-green.png",
+      "description": "Bold magenta rails and larger neon teal paths.",
+      "reference": "../trace-neon/c3-bus-lines-magenta-green.png",
+      "fullPrompt": "Use case: precise-object-edit (color-only edit). Input image 1 is the EDIT TARGET, a magenta-and-green circuit-board wallpaper. Change ONLY the green portions to vivid NEON TEAL / TURQUOISE, with a distinctly blue-green hue around #00F5D4 (not lime green, not plain blue). Replace every green trace, green via, green dot and its green glow with matching teal, preserving each original line's brightness hierarchy and keeping the same small restrained neon glow. Leave ALL MAGENTA paths and magenta nodes exactly as they are, including their brightness and glow. Keep the black background, all negative space, composition, line geometry, routing, line widths, framing and resolution unchanged. This is a strict palette swap, not a redesign. Do not add any lines, nodes, components, text, labels, logos, UI, gradients or objects. Do not introduce yellow or green. Keep the broad near-black center untouched. Output one full 16:9 landscape wallpaper, not a contact sheet.\nTarget variant: C3 Bus lines."
+    },
+    {
+      "id": "4",
+      "code": "C4",
+      "name": "Offset",
+      "file": "c4-offset-magenta-teal.png",
+      "source": "c4-offset-magenta-green.png",
+      "description": "Magenta and neon teal at opposite corners.",
+      "reference": "../trace-neon/c4-offset-magenta-green.png",
+      "fullPrompt": "Use case: precise-object-edit (color-only edit). Input image 1 is the EDIT TARGET, a magenta-and-green circuit-board wallpaper. Change ONLY the green portions to vivid NEON TEAL / TURQUOISE, with a distinctly blue-green hue around #00F5D4 (not lime green, not plain blue). Replace every green trace, green via, green dot and its green glow with matching teal, preserving each original line's brightness hierarchy and keeping the same small restrained neon glow. Leave ALL MAGENTA paths and magenta nodes exactly as they are, including their brightness and glow. Keep the black background, all negative space, composition, line geometry, routing, line widths, framing and resolution unchanged. This is a strict palette swap, not a redesign. Do not add any lines, nodes, components, text, labels, logos, UI, gradients or objects. Do not introduce yellow or green. Keep the broad near-black center untouched. Output one full 16:9 landscape wallpaper, not a contact sheet.\nTarget variant: C4 Offset."
+    }
+  ]
+}

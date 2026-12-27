@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sirsean</title>
+<style>
+@font-face{font-family:"Share Tech Mono";src:url("../shared/res/font/share_tech_mono.ttf") format("truetype");font-weight:400;font-display:block}
+:root{color-scheme:dark;--bg:#080a0b;--panel:#111415;--line:#292d2b;--yellow:#f4de17;--white:#ecefe6;--muted:#919991;--cyan:#66cec2}
+*{box-sizing:border-box}
+body{margin:0;background:#030404;color:var(--white);font-family:"Share Tech Mono",monospace}
+button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{outline:none}
+.screen{position:relative;width:1920px;height:1080px;padding:56px 96px 36px;overflow:hidden;background-color:var(--bg);background-image:linear-gradient(#141817 1px,transparent 1px),linear-gradient(90deg,#141817 1px,transparent 1px);background-size:64px 64px;transform-origin:top left}
+header{height:88px;display:flex;align-items:center}
+.logo{width:308px;height:72px;background:var(--yellow);color:var(--bg);display:grid;place-items:center;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));font:700 50px "Share Tech Mono",monospace}
+.time{margin-left:auto;text-align:right;font-family:"Share Tech Mono",monospace}
+.clock{font-size:46px;letter-spacing:2px}.date{font-size:16px;letter-spacing:3px;color:var(--muted);margin-top:8px}
+nav{height:88px;margin-top:32px;display:flex;align-items:center;position:relative;gap:6px;border-bottom:1px solid #3f3c18}
+nav:after{content:"";position:absolute;bottom:-2px;left:0;width:104px;height:3px;background:var(--yellow)}
+nav button{background:none;font:20px "Share Tech Mono",monospace;letter-spacing:2px;color:var(--muted);padding:20px 28px}
+nav button[aria-selected=true]{color:var(--yellow)}nav button:focus-visible{background:var(--yellow);color:var(--bg)}nav .settings{margin-left:auto}
+.apps{display:grid;grid-template-columns:repeat(5,1fr);gap:28px 24px;align-content:start;padding:6px;height:700px;overflow:auto;scrollbar-width:none;margin-top:36px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;height:224px;background:var(--line);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));text-align:left;padding:36px 32px}
+.tile:before{content:"";position:absolute;inset:2px;background:var(--panel);clip-path:inherit;z-index:-1}
+.tile:after{content:"";position:absolute;bottom:18px;left:32px;width:40px;height:2px;background:var(--yellow)}
+.number{position:absolute;right:28px;top:26px;font:16px "Share Tech Mono",monospace;color:var(--muted);letter-spacing:2px}
+.icon{height:72px;width:72px;display:grid;place-items:center;font-size:36px;font-weight:700;border-radius:14px;color:var(--white);background:#202522}
+.name{font-size:30px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile:focus,.tile:hover{background:var(--yellow);color:var(--bg)}.tile:focus:before,.tile:hover:before{background:var(--yellow)}
+.tile:focus .number,.tile:hover .number{color:var(--bg)}.tile:focus:after,.tile:hover:after{background:var(--bg)}
+.icon.plex{color:#e5a00d;font-size:76px;line-height:1}.icon.youtube{background:#e1242c;color:white}
+.play{width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent;border-left:22px solid white;margin-left:5px}
+.icon.yttv{background:white;color:#e1242c;font-size:24px}.icon.netflix{color:#ed1527;font-size:54px;background:#101112}
+.icon.apple{font-size:23px}.icon.disney{font-size:22px;color:#b6d3ff;background:#152139}.icon.prime{font-size:18px;color:#9eddf4;background:#18303c}
+.icon.mlb{font-size:20px;background:#172c52}.icon.chsn{font-size:18px;background:#191d25}
+.icon.hdmi{font:18px "Share Tech Mono",monospace;color:var(--cyan)}
+footer{position:absolute;bottom:36px;left:96px;right:96px;height:44px;display:flex;align-items:center;font:16px "Share Tech Mono",monospace;letter-spacing:2px;color:var(--muted)}
+dialog{background:#151918;color:var(--white);border:1px solid var(--yellow);padding:36px;max-width:520px;font-size:20px}dialog::backdrop{background:#000a}dialog h2{color:var(--yellow)}
+dialog button{display:block;width:100%;background:#252b27;text-align:left;padding:16px;margin-top:8px}dialog button:focus{background:var(--yellow);color:var(--bg)}
+.empty{font-size:28px;color:var(--muted);grid-column:1/-1;padding-top:30px}
+</style>
+<main class="screen" id="screen">
+<header><div class="logo">sirsean</div><div class="time"><div class="clock" id="clock">8:42 PM</div><div class="date">SAT, OCT 24</div></div></header>
+<nav aria-label="Launcher views"><button aria-selected="true" data-page="0">HOME</button><button aria-selected="false" data-page="1">ALL APPS</button><button aria-selected="false" data-page="2">INPUTS</button><button class="settings" id="settings">SETTINGS /</button></nav>
+<div class="apps" id="apps"></div>
+<footer>↑ ↓ ← → &nbsp; / &nbsp; ENTER &nbsp; / &nbsp; M OPTIONS</footer>
+</main>
+<dialog id="dialog"><h2 id="dialogTitle"></h2><div id="dialogBody"></div><button id="close">Close</button></dialog>
+<script>
+const samples=[
+ {name:'YouTube',icon:'<i class="play"></i>',cls:'youtube'},
+ {name:'YouTube TV',icon:'TV',cls:'yttv'},
+ {name:'Netflix',icon:'N',cls:'netflix'},
+ {name:'Apple TV',icon:'tv+',cls:'apple'},
+ {name:'Disney+',icon:'D+',cls:'disney'},
+ {name:'MLB',icon:'MLB',cls:'mlb'},
+ {name:'CHSN',icon:'CHSN',cls:'chsn'},
+ {name:'Prime Video',icon:'prime',cls:'prime'},
+ {name:'Plex',icon:'›',cls:'plex'},
+ {name:'HDMI 1',icon:'HDMI',cls:'hdmi'},
+ {name:'HDMI 2',icon:'HDMI',cls:'hdmi'},
+ {name:'HDMI 3',icon:'HDMI',cls:'hdmi'},
+ {name:'HDMI 4',icon:'HDMI',cls:'hdmi'}
+];
+let currentPage=0,pins=samples.slice(0,10).map(a=>a.name),hidden=[];
+const appGrid=document.querySelector('#apps'),dialog=document.querySelector('#dialog');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);document.querySelector('#screen').style.transform=`scale(${s})`;document.body.style.height=`${1080*s}px`}
+addEventListener('resize',fit);fit();
+function modal(title,body){document.querySelector('#dialogTitle').textContent=title;document.querySelector('#dialogBody').replaceChildren(body);dialog.showModal()}
+document.querySelector('#close').onclick=()=>dialog.close();
+function options(app){
+ const box=document.createElement('div');
+ const choices=[pins.includes(app.name)?'Unpin from Home':'Pin to Home','Move earlier','Move later'];
+ if(app.cls!=='hdmi')choices.push('Hide app');
+ for(const label of choices){
+  const b=document.createElement('button');b.textContent=label;
+  b.onclick=()=>{
+   let i=pins.indexOf(app.name);
+   if(label==='Pin to Home')pins.push(app.name);
+   if(label==='Unpin from Home')pins.splice(i,1);
+   if(label==='Move earlier'&&i>0)[pins[i-1],pins[i]]=[pins[i],pins[i-1]];
+   if(label==='Move later'&&i>=0&&i<pins.length-1)[pins[i+1],pins[i]]=[pins[i],pins[i+1]];
+   if(label==='Hide app'){hidden.push(app.name);pins=pins.filter(n=>n!==app.name)}
+   dialog.close();render();
+  };box.append(b);
+ }modal(app.name,box);
+}
+function render(){
+ document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-selected',Number(b.dataset.page)===currentPage));
+ let apps=currentPage===2?samples.filter(a=>a.cls==='hdmi'):samples.filter(a=>a.cls!=='hdmi'&&!hidden.includes(a.name));
+ if(currentPage===0&&pins.length)apps=pins.map(n=>samples.find(a=>a.name===n)).filter(Boolean);
+ appGrid.replaceChildren();
+ apps.forEach((a,i)=>{
+  const b=document.createElement('button');b.className='tile';
+  b.innerHTML=`<span class="number">${String(i+1).padStart(2,'0')}</span><span class="icon ${a.cls}">${a.icon}</span><span class="name">${a.name}</span>`;
+  b.dataset.name=a.name;
+  b.onclick=()=>{const p=document.createElement('p');p.textContent='Design preview. On the TV, this opens '+a.name+'.';modal(a.name,p)};
+  b.oncontextmenu=e=>{e.preventDefault();options(a)};
+  b.onkeydown=e=>{if(e.key.toLowerCase()==='m'){e.preventDefault();options(a)}};appGrid.append(b);
+ });
+ if(!apps.length){const p=document.createElement('p');p.className='empty';p.textContent='No apps';appGrid.append(p)}
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{currentPage=Number(b.dataset.page);render();appGrid.querySelector('button')?.focus()});
+document.querySelector('#settings').onclick=()=>{const p=document.createElement('p');p.textContent='Opens TV settings.';modal('Settings',p)};
+addEventListener('keydown',e=>{
+ if(dialog.open)return;
+ const ts=[...appGrid.querySelectorAll('button')],i=ts.indexOf(document.activeElement);
+ if(i>=0){
+  let next=i;
+  if(e.key==='ArrowRight')next=Math.min(i+1,ts.length-1);
+  if(e.key==='ArrowLeft')next=Math.max(0,i-1);
+  if(e.key==='ArrowDown')next=Math.min(i+5,ts.length-1);
+  if(e.key==='ArrowUp'){if(i<5){document.querySelector(`[data-page="${currentPage}"]`).focus();e.preventDefault();return}next=i-5}
+  if(next!==i){e.preventDefault();ts[next].focus()}
+ }else if(e.key==='ArrowDown'&&document.activeElement.matches('[data-page]')){e.preventDefault();ts[0]?.focus()}
+ if(e.key==='Escape'){currentPage=0;render();appGrid.querySelector('button')?.focus()}
+});
+render();appGrid.querySelector('button').focus();
+</script>
+</html>

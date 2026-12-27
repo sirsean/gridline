@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sirsean · Trace options</title>
+<style>
+@font-face{font-family:Share;src:url('../../shared/res/font/share_tech_mono.ttf') format('truetype');font-display:block}
+:root{color-scheme:dark;--yellow:#f4de17;--white:#ecefe6;--muted:#919991;--bg:#080a0b}
+*{box-sizing:border-box}body{margin:0;background:#090c0d;color:var(--white);font:15px/1.5 system-ui,sans-serif}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:4px}
+.toolbar{display:flex;align-items:center;gap:24px;padding:22px 28px;border-bottom:1px solid #292e2d}
+h1{font-size:20px;font-weight:500;margin:0}.toolbar p{margin:0;color:var(--muted);font-size:13px}
+.toolbar label{margin-left:auto;display:flex;align-items:center;gap:9px;white-space:nowrap}.toolbar input{accent-color:var(--yellow);width:17px;height:17px}
+#all{color:var(--white);background:#1b2120;border:1px solid #424a45;border-radius:4px;padding:7px 14px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:24px 28px 28px;max-width:1900px;margin:auto}
+.option{min-width:0}.frame{display:block;padding:0;border:1px solid #323936;background:#080a0b;position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;color:inherit;text-align:left}
+.frame:hover{border-color:#8b916d}.caption{display:flex;gap:12px;padding-top:10px;align-items:baseline}.letter{font:20px Share,monospace;color:var(--yellow)}h2{font-size:16px;font-weight:500;margin:0}.description{font-size:13px;color:var(--muted);margin:2px 0 0}
+.tv{width:1920px;height:1080px;position:absolute;top:0;left:0;transform-origin:top left;color:var(--white);font-family:Share,monospace;pointer-events:none}
+.wallpaper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.launcher{position:absolute;inset:0;padding:56px 96px 36px}
+.hide-ui .launcher{display:none}header{height:88px;display:flex;align-items:center;justify-content:space-between}
+.wordmark{width:308px;height:72px;display:grid;place-items:center;background:var(--yellow);color:var(--bg);font:bold 58px Share,monospace;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.time{text-align:right;font-size:46px;letter-spacing:3px}.date{display:block;font-size:16px;color:var(--muted);margin-top:4px}
+nav{height:88px;margin-top:32px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #3f3c18;position:relative}
+nav:after{content:'';position:absolute;bottom:-2px;left:0;width:104px;height:3px;background:var(--yellow)}
+nav span{padding:18px 28px;font:20px Share,monospace;letter-spacing:2px;color:var(--muted)}nav span:first-child{color:var(--yellow)}nav span:last-child{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,190px);gap:24px;margin-top:36px;padding:6px}
+.card{position:relative;isolation:isolate;background:#292d2b;color:var(--white);padding:28px 30px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
+.card:before{content:'';position:absolute;inset:2px;background:#111415;clip-path:inherit;z-index:-1}.card:after{content:'';position:absolute;bottom:18px;left:30px;width:40px;height:2px;background:var(--yellow)}
+.card.selected,.card.selected:before{background:var(--yellow);color:var(--bg)}.card.selected:after{background:var(--bg)}
+.count{position:absolute;right:26px;top:20px;color:var(--muted);font-size:16px}.card.selected .count{color:var(--bg)}
+.icon{display:grid;place-items:center;width:56px;height:56px;border-radius:8px;background:#202522;font:24px Share,monospace;color:var(--white)}
+.name{font:34px Share,monospace;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.youtube{background:#fff;color:#ed1527;font:32px Arial,sans-serif}.netflix{color:#e50914;background:#fff;font:40px Arial,sans-serif}.yttv{background:#fff;color:#ed1527;font-size:20px}.apple{font-size:23px;background:#202222}.disney{background:#07304d;color:#c6e3ff;font-size:20px}.mlb{background:#132d55;font-size:20px}.chsn{background:#b5092c;font-size:17px}.prime{background:#0878ed;color:white;font-size:17px}.plex{color:#e5a00d;font-size:54px;background:#111}.hdmi{font-size:14px;background:#282b33;color:#b0b5b2}.utility .icon{font-size:40px;color:#66cec2}
+footer{position:absolute;bottom:46px;color:var(--muted);font-size:16px;letter-spacing:2px}
+.single .choices{grid-template-columns:1fr;max-width:1700px}.single .option:not(.active){display:none}.single .frame{cursor:default}
+.help{max-width:1900px;margin:0 auto;padding:0 28px 24px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:750px){.toolbar{flex-wrap:wrap;gap:12px;padding:16px}.toolbar label{margin-left:0}.choices{grid-template-columns:1fr;padding:16px;gap:24px}.help{padding:0 16px 20px}}
+</style>
+<div class="toolbar">
+ <div><h1>Trace</h1><p id="mode">Four variations · click to enlarge</p></div>
+ <label><input id="ui" type="checkbox" checked>Show launcher</label>
+ <button id="all" hidden>← All four</button>
+</div>
+<main class="choices" id="choices"></main>
+<p class="help">Preview only. 1–4 to enlarge · Escape for all four · Space to show/hide the launcher</p>
+<script>
+'use strict';
+const options=[
+ {id:"1",code:"C1",name:"Sparse",file:'c1-sparse.png',description:"Few traces, lots of black. The calmest version."},
+ {id:"2",code:"C2",name:"Microtrace",file:'c2-microtrace.png',description:"Dense hairline circuitry, fine detail, softer yellow."},
+ {id:"3",code:"C3",name:"Bus lines",file:'c3-bus-lines.png',description:"Larger paths and angular yellow rails. The boldest version."},
+ {id:"4",code:"C4",name:"Offset",file:'c4-offset.png',description:"Asymmetrical branches, clustered at opposite corners."}
+];
+const apps=[
+ ['MLB','MLB','mlb',0,1],['YouTube TV','▶TV','yttv',0,2],['CHSN','CHSN','chsn',0,3],
+ ['Prime Video','prime','prime',1,0],['Netflix','N','netflix',1,1],['YouTube','▶','youtube',1,2],['Apple TV','tv+','apple',1,3],['Plex','›','plex',1,4],
+ ['HDMI 1','HDMI','hdmi',2,1],['Disney+','D+','disney',2,2],['All Apps','▦','utility',2,3]
+];
+const header='<header><div class="wordmark">sirsean</div><div class="time">11:01 AM<span class="date">MON, NOV 2</span></div></header><nav><span>HOME</span><span>ALL APPS</span><span>INPUTS</span><span>SETTINGS /</span></nav>';
+const grid='<div class="grid">'+apps.map(([name,icon,cls,row,col])=>'<div class="card '+(name==='YouTube'?'selected ':'')+cls+'-card" style="grid-row:'+(row+1)+';grid-column:'+(col+1)+'">'+(cls==='utility'?'':'<span class="count">0</span>')+'<span class="icon '+cls+'">'+icon+'</span><span class="name">'+name+'</span></div>').join('')+'</div>';
+for(const option of options){
+ const article=document.createElement('article');article.className='option';article.id='option-'+option.id;
+ const frame=document.createElement('button');frame.type='button';frame.className='frame';frame.setAttribute('aria-label','Enlarge '+option.code+': '+option.name);
+ frame.innerHTML='<div class="tv"><img class="wallpaper" src="'+option.file+'" alt=""><div class="launcher">'+header+grid+'<footer>HOLD OK / OPTIONS</footer></div></div>';
+ frame.onclick=()=>enlarge(option.id);article.append(frame);
+ const caption=document.createElement('div');caption.className='caption';caption.innerHTML='<span class="letter">'+option.code+'</span><div><h2>'+option.name+'</h2><p class="description">'+option.description+'</p></div>';article.append(caption);document.querySelector('#choices').append(article);
+}
+function fit(){document.querySelectorAll('.frame').forEach(frame=>{frame.querySelector('.tv').style.transform='scale('+frame.clientWidth/1920+')'})}
+function enlarge(id){
+ const option=options.find(o=>o.id===id);if(!option)return;
+ document.body.classList.add('single');document.querySelectorAll('.option').forEach(a=>a.classList.toggle('active',a.id==='option-'+id));document.querySelector('#all').hidden=false;document.querySelector('#mode').textContent=option.code+' · '+option.name;
+ history.replaceState(null,'','#'+id);fit();
+}
+function showAll(){document.body.classList.remove('single');document.querySelector('#all').hidden=true;document.querySelector('#mode').textContent='Four variations · click to enlarge';history.replaceState(null,'',location.pathname);fit()}
+function toggleUi(){document.body.classList.toggle('hide-ui',!document.querySelector('#ui').checked)}
+document.querySelector('#ui').onchange=toggleUi;document.querySelector('#all').onclick=showAll;
+addEventListener('keydown',event=>{
+ if(event.target.matches('input'))return;
+ if(/^[1-4]$/.test(event.key)){enlarge(event.key.toLowerCase());event.preventDefault()}
+ if(event.key==='Escape'){showAll();event.preventDefault()}
+ if(event.key===' '&&!event.target.matches('button')){document.querySelector('#ui').checked=!document.querySelector('#ui').checked;toggleUi();event.preventDefault()}
+});
+new ResizeObserver(fit).observe(document.querySelector('#choices'));addEventListener('resize',fit);fit();
+const initial=location.hash.slice(1);if(options.some(o=>o.id===initial))enlarge(initial);
+window.backgroundPreview={options,enlarge,showAll};
+</script>
+</html>

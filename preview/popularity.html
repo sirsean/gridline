@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sirsean — center-first design sketch</title>
+<style>
+@font-face{font-family:Share;src:url('../shared/res/font/share_tech_mono.ttf') format('truetype');font-display:block}
+:root{color-scheme:dark;--bg:#080a0b;--yellow:#f4de17;--text:#ecefe6;--muted:#919991;--cyan:#66cec2}
+*{box-sizing:border-box}body{margin:0;background:#121516;color:var(--text);font:15px/1.45 Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:24px;align-items:start}
+.viewport{position:relative;overflow:hidden;background:var(--bg)}
+.tv{width:1920px;height:1080px;position:relative;transform-origin:top left;font-family:Share,monospace;background-color:var(--bg);background-image:linear-gradient(#141817 1px,transparent 1px),linear-gradient(90deg,#141817 1px,transparent 1px);background-size:64px 64px;color:var(--text)}
+.home{padding:56px 96px 36px;height:100%}header{height:88px;display:flex;align-items:center;justify-content:space-between}
+.wordmark{width:308px;height:72px;display:grid;place-items:center;background:var(--yellow);color:var(--bg);font:bold 58px Share,monospace;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.time{text-align:right;font-size:46px;letter-spacing:3px}.date{display:block;font-size:16px;color:var(--muted);margin-top:4px}
+nav{height:88px;margin-top:32px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #3f3c18;position:relative}
+nav:after{content:'';position:absolute;bottom:-2px;left:0;width:104px;height:3px;background:var(--yellow)}
+nav button{background:none;border:0;padding:18px 28px;font:22px Share,monospace;letter-spacing:2px;color:var(--muted)}
+nav button:first-child{color:var(--yellow)}nav button:last-child{margin-left:auto}nav button:focus-visible{background:var(--yellow);color:var(--bg);outline:none}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,190px);gap:24px;margin-top:36px;padding:6px}
+.card{position:relative;isolation:isolate;border:0;background:#292d2b;color:var(--text);padding:28px 30px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
+.card:before{content:'';position:absolute;inset:2px;background:#111415;clip-path:inherit;z-index:-1}.card:after{content:'';position:absolute;bottom:16px;left:30px;width:40px;height:2px;background:var(--yellow)}
+.card:focus{background:var(--yellow);color:var(--bg);outline:none}.card:focus:before{background:var(--yellow)}.card:focus:after{background:var(--bg)}
+.count{position:absolute;right:26px;top:20px;color:var(--muted);font-size:19px}.card:focus .count{color:var(--bg)}
+.icon{display:grid;place-items:center;width:58px;height:58px;border-radius:10px;background:#202522;font:26px Share,monospace;color:var(--text)}
+.name{font:34px Share,monospace;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.youtube{background:#e1242c}.netflix{color:#ed1527;background:#141617;font-size:42px}.yttv{background:#eee;color:#e1242c;font-size:21px}.apple{font-size:22px}.disney{background:#152139;color:#b6d3ff}.mlb{background:#172c52;font-size:21px}.chsn{background:#191d25;font-size:19px}.prime{background:#18303c;color:#9eddf4;font-size:18px}.plex{color:#e5a00d;font-size:54px}.hdmi{color:var(--cyan);font-size:17px}.utility .icon{font-size:32px;color:var(--cyan)}
+footer{position:absolute;bottom:40px;color:var(--muted);font-size:18px;letter-spacing:2px}
+.cover{position:absolute;inset:0;z-index:10;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:32px}
+[hidden]{display:none!important}.cover h2{font:60px Share,monospace;margin:0}.cover button{background:var(--yellow);color:var(--bg);border:0;padding:18px 38px;font:28px Share,monospace}
+.cover-list{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;max-width:1100px}.cover-list button{font-size:24px;background:#202522;color:var(--text)}
+.side-panel{position:absolute;z-index:8;right:0;top:0;bottom:0;width:580px;background:#171d1b;border-left:2px solid #414c43;padding:64px;display:flex;flex-direction:column;gap:30px;align-items:flex-start}
+.side-panel h2{font:44px Share,monospace;margin:0}.side-panel p{font:28px Share,monospace;color:var(--muted)}.side-panel button{font:28px Share,monospace;padding:14px 26px;border:0;background:var(--yellow);color:var(--bg)}
+aside{background:#1b2021;border:1px solid #333b37;padding:20px}aside h1{font-size:20px;font-weight:500;margin:0 0 8px}aside p{color:#bac3ba;margin:8px 0 16px}aside strong{color:var(--yellow);font-weight:500}
+.controls{display:flex;gap:8px;margin:16px 0}.controls button{border:1px solid #566054;background:#282f2b;color:var(--text);padding:8px 10px}.controls button:first-child{border-color:var(--yellow)}
+.counter-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}.counter-row input{width:76px;background:#0b0e0c;color:var(--text);border:1px solid #475046;padding:5px;font-family:Share,monospace}
+.status{padding:12px 0;border-top:1px solid #3c453d;border-bottom:1px solid #3c453d;margin:14px 0;min-height:68px;font-size:14px}.small{font-size:13px}#average{color:var(--cyan)}
+@media(max-width:900px){.workspace{grid-template-columns:1fr;padding:12px;gap:16px}aside{max-width:600px}.counter-list{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}}
+</style>
+<div class="workspace">
+ <div class="viewport" id="viewport"><main class="tv" id="tv">
+  <div class="home" id="home">
+   <header><div class="wordmark">sirsean</div><div class="time"><span id="clock"></span><span class="date" id="date"></span></div></header>
+   <nav><button id="home-nav">HOME</button><button id="apps-nav">ALL APPS</button><button id="inputs-nav">INPUTS</button><button id="settings-nav">SETTINGS /</button></nav>
+   <div class="grid" id="grid" aria-label="Favorites ordered by distance from center"></div>
+   <footer>HOLD OK / OPTIONS</footer>
+  </div>
+  <div class="side-panel" id="side-panel" hidden><h2>Settings</h2><p>Home stays visible.</p><button id="close-panel">CLOSE</button></div>
+  <div class="cover" id="cover" hidden><h2 id="cover-title"></h2><div class="cover-list" id="cover-list"></div><button id="return-home">HOME</button></div>
+ </main></div>
+ <aside>
+  <h1>Center-first sketch</h1>
+  <p class="small">Example counts only. This simulation does not connect to the TV or measure your real usage.</p>
+  <div class="controls"><button id="home-control">Home</button><button id="hide-control">Cover Home</button><button id="reset-control">Reset</button></div>
+  <div class="status" id="status" role="status"></div>
+  <p class="small">Click a tile to simulate an open, then return Home. Or edit a count: the visible layout stays frozen until Home is covered.</p>
+  <div class="counter-list" id="counter-list"></div>
+  <p class="small" id="average"></p>
+  <p class="small">Arrow keys move; Enter opens; Escape returns Home. Apps within the same distance group keep their positions.</p>
+ </aside>
+</div>
+<script src="popularity-model.js"></script>
+<script>
+'use strict';
+const examples=[
+ {id:'youtube',name:'YouTube',icon:'▶',cls:'youtube',count:128},
+ {id:'yttv',name:'YouTube TV',icon:'TV',cls:'yttv',count:91},
+ {id:'netflix',name:'Netflix',icon:'N',cls:'netflix',count:75},
+ {id:'apple',name:'Apple TV',icon:'tv+',cls:'apple',count:41},
+ {id:'disney',name:'Disney+',icon:'D+',cls:'disney',count:34},
+ {id:'mlb',name:'MLB',icon:'MLB',cls:'mlb',count:25},
+ {id:'chsn',name:'CHSN',icon:'CHSN',cls:'chsn',count:21},
+ {id:'prime',name:'Prime Video',icon:'prime',cls:'prime',count:17},
+ {id:'plex',name:'Plex',icon:'›',cls:'plex',count:13},
+ {id:'hdmi',name:'HDMI 1',icon:'HDMI',cls:'hdmi',count:8},
+];
+const {Session,neighbor}=SirseanPopularity;
+const byId=new Map(examples.map(a=>[a.id,a]));
+const zeroStart=new URLSearchParams(location.search).has('zero');
+const initialCounts=Object.fromEntries(examples.map(a=>[a.id,zeroStart?0:a.count]));
+const session=new Session(examples.map(a=>a.id),initialCounts);
+const grid=document.querySelector('#grid'),cover=document.querySelector('#cover'),home=document.querySelector('#home');
+const sidePanel=document.querySelector('#side-panel');
+const cards=new Map(),inputs=new Map();
+let painted=null;
+let panelFocus=null;
+function makeCard(app){
+ const card=document.createElement('button');card.className='card';card.dataset.app=app.id;
+ const number=document.createElement('span');number.className='count';card.append(number);
+ const icon=document.createElement('span');icon.className='icon '+app.cls;icon.textContent=app.icon;card.append(icon);
+ const name=document.createElement('span');name.className='name';name.textContent=app.name;card.append(name);
+ card.onclick=()=>openApp(app.id);grid.append(card);cards.set(app.id,card);
+}
+examples.forEach(makeCard);
+const all=document.createElement('button');all.className='card utility';all.dataset.app='all-apps';all.style.gridRow='3';all.style.gridColumn='4';
+all.innerHTML='<span class="icon">▦</span><span class="name">All Apps</span>';all.onclick=()=>showCover('All Apps','apps');grid.append(all);
+cards.set('all-apps',all);
+function paint(snapshot){
+ if(painted && cover.hidden)throw new Error('A visible layout must never be replaced');
+ for(const p of snapshot){
+  const card=cards.get(p.id);card.style.gridRow=String(p.row+1);card.style.gridColumn=String(p.col+1);
+  card.dataset.row=p.row;card.dataset.col=p.col;card.dataset.distance=p.distance;
+  card.querySelector('.count').textContent=String(p.count);
+  card.setAttribute('aria-label',byId.get(p.id).name+', '+p.count+' opens');
+ }
+ painted=snapshot;
+ const total=snapshot.reduce((s,p)=>s+p.count,0),moves=snapshot.reduce((s,p)=>s+p.count*p.distance,0);
+ document.querySelector('#average').textContent=total?'Example counts: '+(moves/total).toFixed(2)+' arrow presses per launch. OK adds one.':'No history: your current favorite order breaks ties.';
+}
+function updateInputs(){for(const [id,input] of inputs)input.value=session.counts[id]}
+function showCover(title,kind){
+ sidePanel.hidden=true;
+ cover.hidden=false;home.inert=true;document.querySelector('#cover-title').textContent=title;
+ // The cover is fully opaque before any tile coordinates or counts are changed.
+ paint(session.hide());
+ const list=document.querySelector('#cover-list');list.replaceChildren();
+ if(kind==='apps'||kind==='inputs')for(const app of examples.filter(a=>kind==='apps'||a.cls==='hdmi')){
+  const b=document.createElement('button');b.textContent=app.name;b.onclick=()=>openApp(app.id);list.append(b);
+ }
+ updateInputs();document.querySelector('#status').textContent='Home is fully covered. The next layout is ready underneath.';
+ document.querySelector('#return-home').focus();
+}
+function showHome(){
+ const wasCovered=!cover.hidden;
+ if(wasCovered){paint(session.show());home.inert=false;cover.hidden=true;}
+ else {session.show();sidePanel.hidden=true;home.inert=false;}
+ cards.get(session.centerId())?.focus();
+ document.querySelector('#status').textContent=wasCovered?'Fresh Home appearance. The highest-count app is selected at center.':'Home re-centered. The visible layout has not changed.';
+}
+function openApp(id){session.recordOpen(id);showCover(byId.get(id).name);}
+function showSidePanel(){
+ if(!cover.hidden)showHome();
+ panelFocus=document.activeElement?.dataset.app;
+ sidePanel.hidden=false;home.inert=true;
+ document.querySelector('#close-panel').focus();
+ document.querySelector('#status').textContent='A side panel leaves Home visible. Its layout remains locked, including on return.';
+}
+function closeSidePanel(){
+ sidePanel.hidden=true;home.inert=false;
+ cards.get(panelFocus||session.centerId())?.focus();
+ document.querySelector('#status').textContent='Side panel closed. The same Home layout and focus are restored.';
+}
+for(const app of examples){
+ const label=document.createElement('label');label.className='counter-row';label.textContent=app.name;
+ const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.value=initialCounts[app.id];input.dataset.counter=app.id;
+ input.setAttribute('aria-label',app.name+' example open count');
+ input.onchange=()=>{session.setCount(app.id,input.value);input.value=session.counts[app.id];document.querySelector('#status').textContent='Counts changed privately. Visible positions and numbers stay frozen until Home is covered.'};
+ label.append(input);document.querySelector('#counter-list').append(label);inputs.set(app.id,input);
+}
+document.querySelector('#home-control').onclick=showHome;document.querySelector('#home-nav').onclick=showHome;
+document.querySelector('#return-home').onclick=showHome;document.querySelector('#hide-control').onclick=()=>showCover('App switch');
+document.querySelector('#apps-nav').onclick=()=>showCover('All Apps','apps');document.querySelector('#inputs-nav').onclick=()=>showCover('Inputs','inputs');
+document.querySelector('#settings-nav').onclick=showSidePanel;document.querySelector('#close-panel').onclick=closeSidePanel;
+document.querySelector('#reset-control').onclick=()=>{for(const app of examples)session.setCount(app.id,initialCounts[app.id]);showCover('Reset simulation')};
+addEventListener('keydown',event=>{
+ if(event.target instanceof HTMLInputElement)return;
+ if(event.key==='Escape'&&!sidePanel.hidden){event.preventDefault();closeSidePanel();return;}
+ if(event.key==='Escape'||event.key==='Home'){event.preventDefault();showHome();return;}
+ if(!cover.hidden||!sidePanel.hidden)return;
+ const direction={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[event.key];
+ if(!direction)return;
+ const id=document.activeElement?.dataset.app;
+ const positions=[...session.published,{id:'all-apps',row:2,col:3}];
+ if(id){
+  const next=neighbor(positions,id,direction);event.preventDefault();
+  if(next===id&&direction==='up')document.querySelector('#home-nav').focus();else cards.get(next)?.focus();
+ }else if(event.key==='ArrowDown'&&document.activeElement?.closest('nav')){event.preventDefault();cards.get(session.centerId())?.focus();}
+});
+function fit(){const viewport=document.querySelector('#viewport'),scale=viewport.clientWidth/1920;document.querySelector('#tv').style.transform='scale('+scale+')';viewport.style.height=(1080*scale)+'px'}
+function clock(){const now=new Date();document.querySelector('#clock').textContent=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});document.querySelector('#date').textContent=now.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}).toUpperCase()}
+addEventListener('resize',fit);fit();clock();setInterval(clock,60000);
+paint(session.published);session.show();cards.get(session.centerId()).focus();
+document.querySelector('#status').textContent='Example history loaded. Start in the center; change a count to test the frozen layout.';
+// Read-only inspection hook for the local browser checks.
+window.popularityDemo={session,showHome,openApp,showCover};
+</script>
+</html>
