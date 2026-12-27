@@ -1,5 +1,4 @@
 <resources>
-    <string name="open_count_label">opens</string>
     <integer name="default_home_revision">1</integer>
     <string name="prime_video_package" translatable="false">com.amazon.firebat</string>
     <string-array name="default_pins">

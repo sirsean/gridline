@@ -34,17 +34,13 @@ final class PopularityStore {
 
     private PopularityStore(File directory) {
         file = new AtomicFile(new File(directory, "popularity-v" + OpenHistory.VERSION + ".bin"));
-        legacyFile =
-                OpenHistory.VERSION == 1
-                        ? null
-                        : new AtomicFile(new File(directory, "popularity-v1.bin"));
+        legacyFile = new AtomicFile(new File(directory, "popularity-v1.bin"));
     }
 
     private DataInputStream openHistory() throws IOException {
         try {
             return new DataInputStream(new BufferedInputStream(file.openRead()));
         } catch (FileNotFoundException missingCurrentHistory) {
-            if (legacyFile == null) throw missingCurrentHistory;
             return new DataInputStream(new BufferedInputStream(legacyFile.openRead()));
         }
     }

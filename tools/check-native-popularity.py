@@ -11,20 +11,15 @@ def main():
     variant = parse_variant(__doc__)
     jdk = jdk_home()
     shared = ROOT / "shared/src/dev/gridline/shared"
-    platform = ROOT / variant / "src/dev/gridline"
     sources = [
         shared / "PopularityLayout.java",
         shared / "PopularitySession.java",
-        platform / "shared/OpenHistory.java",
+        shared / "OpenHistory.java",
     ]
-    tests = ["dev.gridline.shared.PopularityPolicyTest"]
-    if variant == "googletv":
-        tests.append("dev.gridline.shared.PopularityDecayTest")
-    else:
-        sources.append(platform / "firetv/HomeRedirectPolicy.java")
-        tests.extend(
-            ["dev.gridline.shared.LifetimeHistoryTest", "dev.gridline.firetv.HomeRedirectPolicyTest"]
-        )
+    tests = ["dev.gridline.shared.PopularityPolicyTest", "dev.gridline.shared.PopularityDecayTest"]
+    if variant == "firetv":
+        sources.append(ROOT / "firetv/src/dev/gridline/firetv/HomeRedirectPolicy.java")
+        tests.append("dev.gridline.firetv.HomeRedirectPolicyTest")
     sources.extend(ROOT / "tests" / (test.split(".")[-1] + ".java") for test in tests)
     with tempfile.TemporaryDirectory(prefix="gridline-policy-") as output:
         subprocess.run(

@@ -12,10 +12,13 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.media.tv.TvContract;
@@ -62,10 +65,10 @@ import java.util.concurrent.Executors;
 /** Offline home screen. A visible Home snapshot is never rebound or reordered. */
 public abstract class BaseHomeActivity extends Activity {
     private static final String TAG = "SirseanHome";
-    protected static final int BG = Color.rgb(8, 10, 11),
+    private static final int BG = Color.rgb(8, 10, 11),
             PANEL = Color.rgb(17, 20, 21),
             LINE = Color.rgb(41, 45, 43);
-    protected static final int YELLOW = Color.rgb(244, 222, 23),
+    private static final int YELLOW = Color.rgb(244, 222, 23),
             WHITE = Color.rgb(236, 239, 230),
             MUTED = Color.rgb(145, 153, 145);
     private static final String[] PAGES = {"HOME", "ALL APPS", "INPUTS"};
@@ -162,8 +165,6 @@ public abstract class BaseHomeActivity extends Activity {
                     markCatalogDirty();
                 }
             };
-
-    protected abstract View createBackdrop();
 
     protected boolean excludeApp(String packageName) {
         return getPackageName().equals(packageName);
@@ -283,7 +284,7 @@ public abstract class BaseHomeActivity extends Activity {
         // Repeated Home presses reuse the published snapshot, even with pending counts.
     }
 
-    protected final int dp(float n) {
+    private int dp(float n) {
         return Math.round(n * getResources().getDisplayMetrics().density);
     }
 
@@ -319,7 +320,7 @@ public abstract class BaseHomeActivity extends Activity {
 
     private void buildChrome() {
         root = new FrameLayout(this);
-        root.addView(createBackdrop(), new FrameLayout.LayoutParams(-1, -1));
+        root.addView(new Backdrop(), new FrameLayout.LayoutParams(-1, -1));
         LinearLayout layout = column();
         layout.setPadding(dp(48), dp(28), dp(48), dp(18));
         root.addView(layout, new FrameLayout.LayoutParams(-1, -1));
@@ -799,7 +800,7 @@ public abstract class BaseHomeActivity extends Activity {
                                                     Toast.makeText(
                                                                     this,
                                                                     "Counts reset for the next Home"
-                                                                        + " visit",
+                                                                            + " visit",
                                                                     Toast.LENGTH_SHORT)
                                                             .show();
                                                 })
@@ -968,6 +969,38 @@ public abstract class BaseHomeActivity extends Activity {
         }
         data.put("tiles", tiles);
         return data;
+    }
+
+    private final class Backdrop extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Bitmap wallpaper =
+                BitmapFactory.decodeResource(getResources(), R.drawable.trace_bus_lines);
+        private final RectF wallpaperBounds = new RectF();
+
+        Backdrop() {
+            super(BaseHomeActivity.this);
+            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        @Override
+        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            float scale =
+                    Math.max((float) w / wallpaper.getWidth(), (float) h / wallpaper.getHeight());
+            float width = wallpaper.getWidth() * scale, height = wallpaper.getHeight() * scale;
+            wallpaperBounds.set(
+                    (w - width) / 2, (h - height) / 2, (w + width) / 2, (h + height) / 2);
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            c.drawBitmap(wallpaper, null, wallpaperBounds, paint);
+            paint.setStrokeWidth(dp(.5f));
+            paint.setColor(Color.rgb(63, 60, 24));
+            c.drawLine(dp(48), dp(130), getWidth() - dp(48), dp(130), paint);
+            paint.setColor(YELLOW);
+            c.drawRect(dp(48), dp(130), dp(100), dp(131), paint);
+        }
     }
 
     private final class Wordmark extends View {

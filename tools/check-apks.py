@@ -43,23 +43,35 @@ def inspect(variant):
         ".HomeActivity" in manifest and "android.intent.category.HOME" in manifest, "missing Home activity"
     )
     require(("FireHomeService" in manifest) == (variant == "firetv"), "wrong redirect service declaration")
+    resources = run("aapt2", "dump", "resources", apk)
+    require(
+        re.search(r'string/open_count_label\s+\(\) "opens in the last 30 days"', resources),
+        "missing 30-day open count label",
+    )
     with zipfile.ZipFile(apk) as archive:
         files = archive.namelist()
         for name in ["share_tech_mono.ttf", "share_tech_mono_ofl.txt", "icon.png", "banner.png"]:
             require(any(path.endswith("/" + name) for path in files), f"missing shared asset {name}")
-        for name, expected in [("trace_bus_lines.png", "googletv"), ("fire_home_service.xml", "firetv")]:
-            present = any(path.endswith("/" + name) for path in files)
-            require(present == (variant == expected), f"wrong platform resource {name}")
+        wallpapers = [path for path in files if path.endswith("/trace_bus_lines.png")]
+        require(len(wallpapers) == 1, "expected the shared C3 wallpaper")
+        wallpaper = archive.read(wallpapers[0])
+        has_service = "res/xml/fire_home_service.xml" in files
+        require(has_service == (variant == "firetv"), "wrong redirect service resource")
         dex = archive.read("classes.dex")
+        require(b"Ldev/gridline/shared/OpenHistory;" in dex, "missing shared popularity history")
         for other, (candidate, _) in TARGETS.items():
             activity = ("L" + candidate.replace(".", "/") + "/HomeActivity;").encode()
             require((activity in dex) == (other == variant), f"wrong activity set for {variant}")
     print(f"{apk.name} passed signature, manifest, class and resource checks.")
-    return certificates[0]
+    return certificates[0], wallpaper
 
 
 if __name__ == "__main__":
-    if inspect("googletv") != inspect("firetv"):
+    google_cert, google_wallpaper = inspect("googletv")
+    fire_cert, fire_wallpaper = inspect("firetv")
+    if google_cert != fire_cert:
         raise SystemExit("The two APKs were signed with different keys.")
+    if google_wallpaper != fire_wallpaper:
+        raise SystemExit("The two APKs contain different wallpapers.")
     if (ROOT / "build/gridline.apk").read_bytes() != (ROOT / "build" / ARTIFACTS["googletv"]).read_bytes():
         raise SystemExit("The legacy gridline.apk alias does not match Google TV.")

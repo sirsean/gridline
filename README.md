@@ -5,7 +5,7 @@ Gridline is a native Android TV launcher. It appears on the TV as **sirsean**. U
 | Build | Package | Version | Target SDK | Signed output |
 | --- | --- | --- | --- | --- |
 | [Google TV](googletv/) | `dev.gridline.launcher` | 0.3.0 (4) | 35 | `build/sirsean-google-tv.apk` |
-| [Fire TV](firetv/) | `dev.gridline.firetv` | 0.2.0 (2) | 30 | `build/sirsean-firetv.apk` |
+| [Fire TV](firetv/) | `dev.gridline.firetv` | 0.3.0 (3) | 30 | `build/sirsean-firetv.apk` |
 
 Both builds support API 26 and up. Each keeps its own preferences and usage history. See [AGENTS.md](AGENTS.md) for the development workflow, tests, TV connections, installation and recovery.
 
@@ -18,7 +18,11 @@ Both builds support API 26 and up. Each keeps its own preferences and usage hist
 
 The highest-ranked favorite starts in the center. The next four are one arrow away. Apps keep their slots when they stay at the same distance. Only successful launcher-initiated app or input requests count. Settings, dedicated remote app buttons, and Home presses do not. Changes appear after Home is fully hidden so tiles never move under the remote cursor.
 
-Google TV displays opens from the last 30 days. Their ranking weight falls linearly from full weight to zero, reaching half at 15 days. Fire TV uses lifetime opens. Google TV can become the system Home app. Fire TV leaves Amazon Home in place and offers an optional [Home button redirect](firetv/README.md).
+Both builds use the C3 Bus Lines wallpaper. Each tile shows how many times you opened it in the last 30 days. A new open has full ranking weight, half at 15 days and zero at 30 days. An older favorite can have more opens and still rank below a recently used one.
+
+When upgrading from lifetime tracking, Gridline keeps favorites and learned positions. The 30-day counts start at zero because the earlier totals have no dates. The original history file stays on the device.
+
+Google TV can become the system Home app. Fire TV leaves Amazon Home in place and offers an optional [Home button redirect](firetv/README.md).
 
 ## Build on Linux or WSL
 

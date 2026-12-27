@@ -1,5 +1,4 @@
 <resources>
-    <string name="open_count_label">opens in the last 30 days</string>
     <integer name="default_home_revision">2</integer>
     <string-array name="default_pins">
         <item>com.google.android.youtube.tv</item>

@@ -40,19 +40,20 @@ final class OpenHistory {
         return opens.removeIf(open -> open.timestamp <= now - WINDOW_MS);
     }
 
-    boolean record(String id, long now) {
+    void record(String id, long now) {
         if (opens.size() == MAX_OPENS) opens.remove(0);
         opens.add(new Open(id, now));
-        return true;
     }
 
     PopularitySession.Scores scores(long now) {
         Map<String, Long> counts = new LinkedHashMap<>();
         Map<String, Long> weights = new LinkedHashMap<>();
         for (Open open : opens) {
-            counts.merge(open.id, 1L, Long::sum);
             // Clamp future timestamps after a backward clock adjustment.
             long age = Math.max(0, now - open.timestamp);
+            // Diagnostics may read scores before the next hidden refresh prunes history.
+            if (age >= WINDOW_MS) continue;
+            counts.merge(open.id, 1L, Long::sum);
             weights.merge(open.id, WINDOW_MS - age, Long::sum);
         }
         return new PopularitySession.Scores(counts, weights);

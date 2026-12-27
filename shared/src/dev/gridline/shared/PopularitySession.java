@@ -140,8 +140,9 @@ public final class PopularitySession {
                 || id.equals(PopularityLayout.ALL_APPS)
                 || id.equals("input-settings")) return;
         long now = now();
-        if (history.expire(now)) revision++;
-        if (history.record(id, now)) revision++;
+        history.expire(now);
+        history.record(id, now);
+        revision++;
     }
 
     private long now() {

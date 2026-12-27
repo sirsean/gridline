@@ -5,9 +5,14 @@ The Fire TV build targets Fire OS 8 on the TCL 55S551F (Amazon AFTDEC012E, Andro
 ## Differences from Google TV
 
 - The APK is `build/sirsean-firetv.apk`, package `dev.gridline.firetv`. The manifest targets API 30. Only this APK declares `FireHomeService`.
-- [HomeActivity](src/dev/gridline/firetv/HomeActivity.java) draws the grid backdrop. It also filters the Google launcher from All Apps and adds Prime Video once without resetting existing favorites. Subsequent unpins persist.
+- [HomeActivity](src/dev/gridline/firetv/HomeActivity.java) filters the Google launcher from All Apps and adds Prime Video once without resetting existing favorites. Subsequent unpins persist.
 - [Home defaults](res/values/home.xml) seed YouTube, YouTube TV, Netflix, Disney+, MLB, CHSN, Plex and Prime Video. Fire's YouTube packages are `com.amazon.firetv.youtube` and `com.amazon.firetv.youtube.tv`. Prime Video is `com.amazon.firebat`.
-- [OpenHistory](src/dev/gridline/shared/OpenHistory.java) stores lifetime totals. A quick Home redirect can happen before Android fully hides the launcher. A reset then remains pending until Home stops, for example after opening an app.
+
+## Upgrading from 0.2.0
+
+Fire TV 0.3.0 uses the same C3 Bus Lines wallpaper and [30-day history](../shared/src/dev/gridline/shared/OpenHistory.java) as Google TV. The first launch reads saved positions from `popularity-v1.bin`. Lifetime totals lack timestamps, so recent counts start at zero. New opens and positions go to `popularity-v2.bin`. The original file, favorites and hidden choices are preserved.
+
+A quick Home redirect can happen before Android fully hides the launcher. A reset then remains pending until Home stops, for example after opening an app.
 
 ## Home button and Settings
 

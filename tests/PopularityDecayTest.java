@@ -57,6 +57,8 @@ public final class PopularityDecayTest {
 
         session.setVisible(true);
         now.incrementAndGet();
+        check(session.recordedCounts().isEmpty(), "Diagnostics exclude expired opens");
+        check(session.snapshot() == before, "Diagnostics cannot publish a new grid");
         session.recordOpen("newer");
         check(
                 session.snapshot() == before && before.count("older") == 1,
@@ -101,7 +103,7 @@ public final class PopularityDecayTest {
         legacy.writeInt(1);
         legacy.writeInt(1);
         legacy.writeUTF("newer");
-        legacy.writeLong(500);
+        legacy.writeLong(Long.MAX_VALUE);
         legacy.writeInt(1);
         legacy.writeUTF("newer");
         legacy.writeInt(1);
@@ -115,10 +117,31 @@ public final class PopularityDecayTest {
         check(
                 migrated.count("newer") == 0,
                 "Do not count undated lifetime history as recent usage");
+        PopularitySession.State queued = session.state();
+        session.setVisible(true);
         session.recordOpen("older");
+        check(session.recordedCounts().get("older") == 1, "Diagnostics include pending opens");
+        check(session.snapshot() == migrated, "The pending open leaves visible cards alone");
+        check(
+                new PopularitySession(queued, () -> START).publish(FAVORITES).count("older") == 0,
+                "A pending launch cannot change an already queued save");
+        session.setVisible(false);
         check(
                 session.publish(FAVORITES).centerId().equals("older"),
                 "Only dated opens affect ranking after upgrade");
+
+        ByteArrayOutputStream upgraded = new ByteArrayOutputStream();
+        session.state().write(new DataOutputStream(upgraded));
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(upgraded.toByteArray()));
+        check(in.readInt() == 0x53495232 && in.readInt() == 2, "Save the v2 header");
+        check(
+                in.readInt() == 1 && in.readUTF().equals("older") && in.readLong() == START,
+                "Store only the dated launch after migration");
+        PopularitySession restored = new PopularitySession(read(upgraded), () -> START + 30 * DAY);
+        PopularitySession.Snapshot expired = restored.publish(FAVORITES);
+        check(
+                expired.counts.isEmpty() && expired.centerId().equals("older"),
+                "Keep the learned center after the first post-upgrade launch expires");
     }
 
     private static PopularitySession.State read(ByteArrayOutputStream saved) throws Exception {
@@ -133,6 +156,6 @@ public final class PopularityDecayTest {
         migratePositionsWithoutInventingDates();
         System.out.println(
                 "Popularity decay passed: linear ranking, 30-day cutoff, frozen Home, restart, and"
-                    + " legacy migration.");
+                        + " legacy migration.");
     }
 }

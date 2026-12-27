@@ -2,11 +2,7 @@ package dev.gridline.firetv;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
 import android.provider.Settings;
-import android.view.View;
 
 import dev.gridline.shared.BaseHomeActivity;
 import dev.gridline.shared.R;
@@ -52,39 +48,6 @@ public final class HomeActivity extends BaseHomeActivity {
             out.println(prefix + "SIRSEAN_FIRE_SNAPSHOT " + homeDiagnostics());
         } catch (JSONException error) {
             out.println(prefix + "SIRSEAN_FIRE_SNAPSHOT_ERROR " + error);
-        }
-    }
-
-    @Override
-    protected View createBackdrop() {
-        return new Backdrop();
-    }
-
-    private final class Backdrop extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        Backdrop() {
-            super(HomeActivity.this);
-            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            c.drawColor(BG);
-            paint.setStrokeWidth(dp(.5f));
-            paint.setColor(Color.rgb(20, 24, 23));
-            for (int x = 0; x < getWidth(); x += dp(32)) c.drawLine(x, 0, x, getHeight(), paint);
-            for (int y = 0; y < getHeight(); y += dp(32)) c.drawLine(0, y, getWidth(), y, paint);
-            paint.setColor(Color.rgb(63, 60, 24));
-            c.drawLine(dp(48), dp(130), getWidth() - dp(48), dp(130), paint);
-            paint.setColor(YELLOW);
-            c.drawRect(dp(48), dp(130), dp(100), dp(131), paint);
-            paint.setColor(Color.rgb(42, 51, 46));
-            for (int x = dp(16); x < getWidth(); x += dp(128))
-                for (int y = dp(16); y < getHeight(); y += dp(128)) {
-                    c.drawLine(x - dp(2), y, x + dp(2), y, paint);
-                    c.drawLine(x, y - dp(2), x, y + dp(2), paint);
-                }
         }
     }
 }

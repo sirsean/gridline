@@ -6,17 +6,17 @@ Use a Linux shell in the repository root. On this machine use Ubuntu-24.04 in WS
 
 | Directory | Responsibilities |
 | --- | --- |
-| `shared/src/dev/gridline/shared/` | `BaseHomeActivity` owns the UI, app/input catalog, focus, favorites and lifecycle. `PopularityLayout` plans cells and navigation. `PopularitySession` freezes the published grid. `PopularityStore` coalesces AtomicFile writes off the UI thread. |
-| `shared/res/` | Common icons, banner, font, license, drawables and theme. |
-| `googletv/` | Google manifest, default favorites and labels, C3 wallpaper, `dev.gridline.launcher.HomeActivity`, dated `OpenHistory`. |
-| `firetv/` | Fire manifest, favorites, grid backdrop, Prime Video migration, `dev.gridline.firetv.HomeActivity`, lifetime `OpenHistory`, Home service, Settings redirect policy and service XML. |
+| `shared/src/dev/gridline/shared/` | `BaseHomeActivity` owns the UI, wallpaper rendering, app/input catalog, focus, favorites and lifecycle. `OpenHistory` tracks dated launches and computes 30-day scores. `PopularityLayout` plans cells and navigation. `PopularitySession` freezes the published grid. `PopularityStore` coalesces AtomicFile writes off the UI thread. |
+| `shared/res/` | C3 Bus Lines wallpaper, open count label, icons, banner, font, license, drawables and theme. |
+| `googletv/` | Google manifest, default favorites and labels, and the stable `dev.gridline.launcher.HomeActivity` entry point. |
+| `firetv/` | Fire manifest, favorites, Prime Video migration, `dev.gridline.firetv.HomeActivity`, Home service, Settings redirect policy and service XML. |
 | `tools/`, `tests/`, `preview/` | Build, verification and ADB scripts, offline tests and independent browser design studies. |
 
-Edit shared behavior once. Each APK compiles `shared/src` plus one platform's `src`. Both platforms supply the same `dev.gridline.shared.OpenHistory` class name. Never compile both together. AAPT2 overlays `<variant>/res` on `shared/res` and generates `dev.gridline.shared.R`. Each platform owns a complete manifest and keeps its installed `.HomeActivity` component.
+Edit shared behavior once. Each APK compiles `shared/src` plus one platform's `src`. Keep wallpaper rendering, usage tracking and their resources in `shared/`. Reserve platform overrides for differences in the OS, app catalog and Home integration. AAPT2 overlays `<variant>/res` on `shared/res` and generates `dev.gridline.shared.R`. Each platform owns a complete manifest and keeps its installed `.HomeActivity` component.
 
 - Match the existing formatting. Java uses Google Java Format's Android style (`--aosp`). Python uses Ruff with a line length of 108. Neither tool is a build dependency.
 - Preserve the package IDs, signing identity, `gridline` preferences, saved favorites and hidden choices. Raising `default_home_revision` reseeds favorites. Use a targeted one-time migration for additions.
-- Google TV writes `files/popularity-v2.bin`, retaining positions from v1 without assigning dates to lifetime counts. Fire TV reads and writes `files/popularity-v1.bin`. Keep these formats compatible.
+- Both apps write dated opens to their own `files/popularity-v2.bin`. When v2 is absent, read positions from `files/popularity-v1.bin` and leave it intact. Lifetime totals have no dates and must not contribute to the 30-day window. Keep displayed counts unweighted and reduce each open’s ranking weight linearly to zero at 30 days.
 - Preserve the first-draw gate and hidden-only publication. Never reorder or change counts during pause, focus loss, dialogs or repeated Home. Keep catalog and disk work off the UI thread. Keep the launcher offline.
 - Do not commit `.local/`, keys, passwords, LAN endpoints, APKs, device screenshots, journals or recovery files. Check `git status --short` and `git diff --cached --check` before committing. Avoid cleaning ignored files here.
 
@@ -34,7 +34,7 @@ python3 tools/build.py --variant firetv
 python3 tools/check-apks.py
 ```
 
-The Java suites cover ranking, D-pad reachability, frozen snapshots, persistence, Google expiry/migration, Fire lifetime totals and the Fire Settings race. Python simulates deployment failures and recovery. The APK check verifies signatures, packages, SDK targets, shared assets, platform isolation and the legacy alias. For browser work run `node tools/check-preview.cjs` and `node tools/check-popularity.cjs` with [Playwright configured](README.md#design-previews).
+The Java suites cover ranking, D-pad reachability, frozen snapshots, persistence, 30-day expiry and v1 migration on both platforms. The Fire TV suite also covers the Settings race. Python simulates deployment failures and recovery. The APK check verifies signatures, packages, SDK targets, matching wallpaper bytes, the 30-day label, platform isolation and the legacy alias. For browser work run `node tools/check-preview.cjs` and `node tools/check-popularity.cjs` with [Playwright configured](README.md#design-previews).
 
 ## Connect to a TV
 
