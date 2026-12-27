@@ -64,9 +64,13 @@ async function browserChecks(){
     await page.evaluate(()=>document.fonts.ready);
     assert.equal(await page.locator('.card[data-app]').count(),11);
     assert.equal(await page.locator(':focus').getAttribute('data-app'),'youtube');
-    assert.equal(await page.locator('[data-app="youtube"] .count').textContent(),'128');
+    assert.equal(await page.locator('.card .count').count(),0);
+    assert.equal(await page.locator('[data-app="youtube"]').getAttribute('aria-label'),'YouTube');
+    const opacity=id=>page.locator(`[data-app="${id}"] .primary`).evaluate(e=>Number(getComputedStyle(e).opacity));
+    assert.ok(await opacity('hdmi') < await opacity('mlb'));
+    assert.ok(await opacity('mlb') < await opacity('youtube'));
     await page.locator('#viewport').screenshot({path:path.resolve(__dirname,'../preview/popularity-concept.png')});
-    const snapshot=()=>page.locator('.card').evaluateAll(cards=>cards.map(c=>({id:c.dataset.app,row:c.style.gridRow,col:c.style.gridColumn,count:c.querySelector('.count')?.textContent})));
+    const snapshot=()=>page.locator('.card').evaluateAll(cards=>cards.map(c=>({id:c.dataset.app,row:c.style.gridRow,col:c.style.gridColumn,brightness:c.style.getPropertyValue('--b'),detail:c.style.getPropertyValue('--lattice')})));
     const before=await snapshot();
     await page.locator('[data-counter="plex"]').fill('1000');
     await page.locator('[data-counter="plex"]').dispatchEvent('change');
@@ -86,8 +90,11 @@ async function browserChecks(){
     assert.equal(await page.locator('#cover').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(8, 10, 11)');
     const after=await snapshot();
     const promoted=after.find(p=>p.id==='plex');assert.deepEqual([promoted.row,promoted.col],['2','3']);
-    assert.equal(promoted.count,'1000');
-    assert.equal(after.find(p=>p.id==='youtube').count,'129');
+    assert.equal(promoted.brightness,'100%');
+    assert.equal(promoted.detail,'1');
+    assert.equal(after.find(p=>p.id==='youtube').brightness,'100%');
+    assert.equal(await page.locator('[data-counter="youtube"]').inputValue(),'51');
+    assert.equal(await page.locator('[data-counter="plex"]').inputValue(),'1000');
     await page.locator('#return-home').click();
     assert.equal(await page.locator('#cover').isVisible(),false);
     assert.equal(await page.locator(':focus').getAttribute('data-app'),'plex');
@@ -104,10 +111,10 @@ async function browserChecks(){
     assert.deepEqual(errors,[]);
     await page.goto('file://'+path.resolve(__dirname,'../preview/popularity.html')+'?zero',{waitUntil:'domcontentloaded'});
     await page.evaluate(()=>document.fonts.ready);
-    assert.deepEqual(await page.locator('.card .count').allTextContents(),Array(10).fill('0'));
+    assert.ok((await snapshot()).filter(c=>c.id!=='all-apps').every(c=>c.brightness==='0%' && c.detail==='0'));
     assert.equal(await page.locator(':focus').getAttribute('data-app'),'youtube');
     await page.locator('#viewport').screenshot({path:path.resolve(__dirname,'../preview/popularity-zero.png')});
-    console.log('Browser passed: center focus, displayed open counts, frozen visible grid, opaque cover before promotion, atomic return, arrow navigation; no script errors.');
+    console.log('Browser passed: center focus, count-free circuitry, frozen visible grid, opaque cover before promotion, atomic return, arrow navigation; no script errors.');
   }finally{await browser.close()}
 }
 

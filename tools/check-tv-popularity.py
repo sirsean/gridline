@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the Google TV update, then leave its learning history at zero.
 
-This opens apps and uses the visible Reset open counts control after testing.
+This opens apps and uses the visible Reset usage history control after testing.
 It refuses a nonzero initial history to avoid erasing existing usage by accident.
 """
 
@@ -13,7 +13,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-from tv_device import ADB, identify
+from tv_device import ADB, home_snapshot, identify
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,19 +51,26 @@ def main():
     def bounds(node):
         return tuple(map(int, re.findall(r"\d+", node.get("bounds", ""))))
 
-    def tiles(root):
+    def tiles(root, *, require_empty=False):
+        snapshot = home_snapshot(sh, "dev.gridline.launcher/.HomeActivity")
+        if not snapshot["ready"] or snapshot["page"] != 0:
+            raise AssertionError("Home is not ready")
+        if require_empty and any(snapshot["recorded"].values()):
+            raise AssertionError("Nonzero history, including apps outside Home")
+        descriptions = {node.get("content-desc"): node for node in root.iter("node")}
         found = {}
-        for node in root.iter("node"):
-            match = re.fullmatch(
-                r"(.+?)(?:, pinned)?, (\d+) opens(?: in the last 30 days)?, hold OK for options",
-                node.get("content-desc", ""),
-            )
-            if match:
-                found[match[1]] = {
-                    "count": int(match[2]),
-                    "bounds": bounds(node),
-                    "focused": node.get("focused") == "true",
-                }
+        for tile in snapshot["tiles"]:
+            if tile["id"].startswith("@"):
+                continue
+            name = tile["name"]
+            node = descriptions.get(name + ", pinned, hold OK for options")
+            if node is None:
+                raise AssertionError("Missing count-free favorite description for " + name)
+            found[name] = {
+                "count": tile["count"],
+                "bounds": bounds(node),
+                "focused": node.get("focused") == "true",
+            }
         return found
 
     def geometry(state):
@@ -116,7 +123,7 @@ def main():
         return lines[-1] if lines else ""
 
     home()
-    initial = tiles(dump())
+    initial = tiles(dump(), require_empty=True)
     check(
         "Ten favorites have zero real counts",
         len(initial) == 10 and all(t["count"] == 0 for t in initial.values()),
@@ -182,15 +189,15 @@ def main():
     menu = dump()
     check(
         "Settings menu keeps visible Home fixed",
-        any(n.get("text") == "Reset open counts" for n in menu.iter("node"))
+        any(n.get("text") == "Reset usage history" for n in menu.iter("node"))
         and last_publication() == before_menu,
     )
-    click_text("Reset open counts")
+    click_text("Reset usage history")
     click_text("Reset")
     time.sleep(0.4)
-    pending = tiles(dump())
+    pending = tiles(dump(), require_empty=True)
     check(
-        "Reset beneath a dialog does not repaint visible counters",
+        "Reset beneath a dialog does not repaint visible tiles",
         geometry(pending) == geometry(restored) and counts(pending) == counts(restored),
     )
     home()
@@ -216,7 +223,7 @@ def main():
     sh("am", "start", "-W", "-n", component)
     time.sleep(1)
     home()
-    zero = tiles(dump())
+    zero = tiles(dump(), require_empty=True)
     check(
         "Final history is zero and original tie-order center is restored",
         len(zero) == 10 and sum(counts(zero).values()) == 0 and center(zero) == initial_center,

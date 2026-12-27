@@ -7,10 +7,6 @@ import android.provider.Settings;
 import dev.gridline.shared.BaseHomeActivity;
 import dev.gridline.shared.R;
 
-import org.json.JSONException;
-
-import java.io.FileDescriptor;
-import java.io.PrintWriter;
 import java.util.List;
 
 public final class HomeActivity extends BaseHomeActivity {
@@ -38,16 +34,5 @@ public final class HomeActivity extends BaseHomeActivity {
         boolean launched = super.launchControl(intent);
         if (settings && !launched) FireHomeService.cancelSettings();
         return launched;
-    }
-
-    // Read rendered tiles without suspending the Home accessibility service.
-    @Override
-    public void dump(String prefix, FileDescriptor fd, PrintWriter out, String[] args) {
-        super.dump(prefix, fd, out, args);
-        try {
-            out.println(prefix + "SIRSEAN_FIRE_SNAPSHOT " + homeDiagnostics());
-        } catch (JSONException error) {
-            out.println(prefix + "SIRSEAN_FIRE_SNAPSHOT_ERROR " + error);
-        }
     }
 }

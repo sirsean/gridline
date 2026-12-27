@@ -1,7 +1,8 @@
-"""Shared device identification for deployment and on-TV tests."""
+"""Shared device identification and on-demand launcher diagnostics for TV tests."""
 
 from dataclasses import dataclass
 import hashlib
+import json
 import os
 from pathlib import Path
 
@@ -33,3 +34,17 @@ def identify(shell, *, fire):
         raise RuntimeError("Use the Fire TV helper for this device. No settings changed.")
     identity = hashlib.sha256((manufacturer + "|" + serial + "|" + user).encode()).hexdigest()[:20]
     return DeviceInfo(identity, user, manufacturer, model)
+
+
+def home_snapshot(shell, component):
+    """Read the published grid and private history only during explicit on-TV checks."""
+    output = shell("dumpsys", "activity", component, "gridline-test")
+    marker = "GRIDLINE_HOME_SNAPSHOT "
+    matches = [line.partition(marker)[2] for line in output.splitlines() if marker in line]
+    if len(matches) != 1:
+        raise AssertionError("Expected exactly one Gridline Home diagnostic snapshot")
+    state = json.loads(matches[0])
+    for tile in state["tiles"]:
+        if tile["level"] != min(50, tile["count"]):
+            raise AssertionError("Tile appearance disagrees with the published history")
+    return state

@@ -6,8 +6,8 @@ Use a Linux shell in the repository root. On this machine use Ubuntu-24.04 in WS
 
 | Directory | Responsibilities |
 | --- | --- |
-| `shared/src/dev/gridline/shared/` | `BaseHomeActivity` owns the UI, wallpaper rendering, app/input catalog, focus, favorites and lifecycle. `OpenHistory` tracks dated launches and computes 30-day scores. `PopularityLayout` plans cells and navigation. `PopularitySession` freezes the published grid. `PopularityStore` coalesces AtomicFile writes off the UI thread. |
-| `shared/res/` | C3 Bus Lines wallpaper, open count label, icons, banner, font, license, drawables and theme. |
+| `shared/src/dev/gridline/shared/` | `BaseHomeActivity` owns the UI, app/input catalog, focus, favorites and lifecycle. `TileSurface` draws the translucent circuitry using `TileStyle` for brightness and detail. `PulseBackdrop` draws the wallpaper using `WallpaperPulse` for timing and colors. `OpenHistory` tracks dated launches and computes 30-day scores. `PopularityLayout` plans cells and navigation. `PopularitySession` freezes the published grid. `PopularityStore` coalesces AtomicFile writes off the UI thread. |
+| `shared/res/` | C3 Bus Lines wallpaper, icons, banner, font, license, drawables and theme. |
 | `googletv/` | Google manifest, default favorites and labels, and the stable `dev.gridline.launcher.HomeActivity` entry point. |
 | `firetv/` | Fire manifest, favorites, Prime Video migration, `dev.gridline.firetv.HomeActivity`, Home service, Settings redirect policy and service XML. |
 | `tools/`, `tests/`, `preview/` | Build, verification and ADB scripts, offline tests and independent browser design studies. |
@@ -16,8 +16,10 @@ Edit shared behavior once. Each APK compiles `shared/src` plus one platform's `s
 
 - Match the existing formatting. Java uses Google Java Format's Android style (`--aosp`). Python uses Ruff with a line length of 108. Neither tool is a build dependency.
 - Preserve the package IDs, signing identity, `gridline` preferences, saved favorites and hidden choices. Raising `default_home_revision` reseeds favorites. Use a targeted one-time migration for additions.
-- Both apps write dated opens to their own `files/popularity-v2.bin`. When v2 is absent, read positions from `files/popularity-v1.bin` and leave it intact. Lifetime totals have no dates and must not contribute to the 30-day window. Keep displayed counts unweighted and reduce each open’s ranking weight linearly to zero at 30 days.
-- Preserve the first-draw gate and hidden-only publication. Never reorder or change counts during pause, focus loss, dialogs or repeated Home. Keep catalog and disk work off the UI thread. Keep the launcher offline.
+- Both apps write dated opens to their own `files/popularity-v2.bin`. When v2 is absent, read positions from `files/popularity-v1.bin` and leave it intact. Lifetime totals have no dates and must not contribute to the 30-day window. Reduce each open’s ranking weight linearly to zero at 30 days.
+- Use the unweighted 30-day count from the published snapshot for tile art. Clamp only the visual level to 0–50. Keep numbers out of tile text and accessibility labels. Utility tiles stay at level zero and yellow always indicates focus. Keep the art static between bindings and focus changes.
+- Preserve the first-draw gate and hidden-only publication. Never reorder or change tile artwork for pending usage during pause, focus loss, dialogs or repeated Home. Keep catalog and disk work off the UI thread. Keep the launcher offline.
+- Keep the six-second, 40% pulse confined to the backdrop. Schedule frames only after the grid is ready, while the activity is resumed, the backdrop is attached and visible, and the display is on. Cancel pending frames when any condition stops holding. Use visible uptime for timing so the TV's animation scale cannot speed up the cycle.
 - Do not commit `.local/`, keys, passwords, LAN endpoints, APKs, device screenshots, journals or recovery files. Check `git status --short` and `git diff --cached --check` before committing. Avoid cleaning ignored files here.
 
 ## Build and check
@@ -34,7 +36,7 @@ python3 tools/build.py --variant firetv
 python3 tools/check-apks.py
 ```
 
-The Java suites cover ranking, D-pad reachability, frozen snapshots, persistence, 30-day expiry and v1 migration on both platforms. The Fire TV suite also covers the Settings race. Python simulates deployment failures and recovery. The APK check verifies signatures, packages, SDK targets, matching wallpaper bytes, the 30-day label, platform isolation and the legacy alias. For browser work run `node tools/check-preview.cjs` and `node tools/check-popularity.cjs` with [Playwright configured](README.md#design-previews).
+The Java suites cover tile brightness, detail and saturation, pulse timing and color depth, ranking, D-pad reachability, frozen snapshots, persistence, 30-day expiry and v1 migration on both platforms. The Fire TV suite also covers the Settings race. Python simulates deployment failures and recovery. The APK check verifies signatures, packages, SDK targets, matching wallpaper bytes, the shared pulse and tile classes, removal of the numeric label, platform isolation and the legacy alias. For browser work run `node tools/check-preview.cjs` and `node tools/check-popularity.cjs` with [Playwright configured](README.md#design-previews).
 
 ## Connect to a TV
 
@@ -85,7 +87,7 @@ python3 tools/fire_tv.py --device "$FIRE_TV" verify
 
 Review `firetv-preview.png`. Amazon remains the OS Home. Confirm Settings opens and an immediate Home press returns. See [Fire TV notes](firetv/README.md) for the service and its recovery behavior.
 
-For either TV check favorites and counts, D-pad focus, OK and long OK/Menu, Back, All Apps, Settings and return from an app. Check relevant inputs if in scope. Report what was actually tested. A signed APK alone cannot confirm on-TV behavior.
+For either TV check favorites, translucent tile artwork, yellow D-pad focus, OK and long OK/Menu, Back, All Apps, Settings and return from an app. Check relevant inputs if in scope. Report what was actually tested. A signed APK alone cannot confirm on-TV behavior.
 
 ## Change or restore Home
 
@@ -100,7 +102,7 @@ Both restores keep the app and preferences. After activation, check Home from ot
 
 ## Destructive on-device tests
 
-Use only for explicitly requested QA on a device with disposable, zero history. Both suites launch apps, restart the launcher and reset usage data. The Google check sees only visible favorites, so zero tiles cannot rule out other saved usage. Fire's basic phase temporarily changes accessibility settings. Run `inspect` with the matching deployment helper first to connect and confirm the device.
+Use only for explicitly requested QA on a device with disposable, zero history. Both suites launch apps, restart the launcher and reset usage data. The checks use `dumpsys activity <component> gridline-test` to compare each tile’s visual level with its published count and to check recorded usage across all apps before starting. Routine dumps omit this data. Fire's basic phase temporarily changes accessibility settings. Run `inspect` with the matching deployment helper first to connect and confirm the device.
 
 ```sh
 # Google TV, ten default favorites. Includes automatic reset.

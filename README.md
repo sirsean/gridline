@@ -4,8 +4,8 @@ Gridline is a native Android TV launcher. It appears on the TV as **sirsean**. U
 
 | Build | Package | Version | Target SDK | Signed output |
 | --- | --- | --- | --- | --- |
-| [Google TV](googletv/) | `dev.gridline.launcher` | 0.3.0 (4) | 35 | `build/sirsean-google-tv.apk` |
-| [Fire TV](firetv/) | `dev.gridline.firetv` | 0.3.0 (3) | 30 | `build/sirsean-firetv.apk` |
+| [Google TV](googletv/) | `dev.gridline.launcher` | 0.4.0 (5) | 35 | `build/sirsean-google-tv.apk` |
+| [Fire TV](firetv/) | `dev.gridline.firetv` | 0.4.0 (4) | 30 | `build/sirsean-firetv.apk` |
 
 Both builds support API 26 and up. Each keeps its own preferences and usage history. See [AGENTS.md](AGENTS.md) for the development workflow, tests, TV connections, installation and recovery.
 
@@ -13,12 +13,16 @@ Both builds support API 26 and up. Each keeps its own preferences and usage hist
 
 - **Arrows and OK** navigate and open tiles. **Back** returns to Home.
 - **Hold OK or press Menu on an app** to pin, unpin, hide, or open app info. All Apps has a control to restore hidden apps.
-- **Hold OK on Home or Settings** to reset counts and learned positions. Menu also works with a header control focused. Reset preserves favorites.
+- **Hold OK on Home or Settings** to choose **Reset usage history** and clear learned positions. Menu also works with a header control focused. Reset preserves favorites.
 - **Inputs** prefers CEC entries over duplicate HDMI ports. Some TVs reserve input switching for the physical Input button.
 
 The highest-ranked favorite starts in the center. The next four are one arrow away. Apps keep their slots when they stay at the same distance. Only successful launcher-initiated app or input requests count. Settings, dedicated remote app buttons, and Home presses do not. Changes appear after Home is fully hidden so tiles never move under the remote cursor.
 
-Both builds use the C3 Bus Lines wallpaper. Each tile shows how many times you opened it in the last 30 days. A new open has full ranking weight, half at 15 days and zero at 30 days. An older favorite can have more opens and still rank below a recently used one.
+The teal and magenta lines in the C3 Bus Lines wallpaper pulse at 40% strength on a six-second cycle. The pulse pauses when the launcher is hidden or the screen turns off, then continues where it left off. Both builds show the static wallpaper when Android animations are disabled.
+
+App and input tiles brighten and gain cyan and magenta circuit traces as you use them. The effect scales from zero to 50 opens in the last 30 days and fades as older opens expire. Exact counts stay out of tile text and accessibility labels. Yellow marks the remote selection.
+
+Opens beyond 50 still influence ranking. A new open has full ranking weight, half at 15 days and zero at 30 days. An older favorite can have more opens and still rank below a recently used one.
 
 When upgrading from lifetime tracking, Gridline keeps favorites and learned positions. The 30-day counts start at zero because the earlier totals have no dates. The original history file stays on the device.
 
@@ -59,11 +63,11 @@ python3 tools/check-native-popularity.py --variant firetv
 node tools/check-popularity.cjs --model-only
 ```
 
-The Python tests simulate ADB recovery. The Java tests compile the actual native policies without an Android SDK. The Node.js simulation checks the browser model separately.
+The Python tests simulate ADB recovery and check diagnostic snapshots. The Java tests compile the actual native policies without an Android SDK. The Node.js simulation checks the browser model separately.
 
 ## Design previews
 
-Open [the center-first preview](preview/popularity.html) locally, or append `?zero` to start with zero counts. [The original grid](preview/index.html) is an earlier design. The mockups never connect to a TV. For browser tests, use Node.js 22 and Playwright with Chromium. For example, from the repository root:
+Open [the center-first preview](preview/popularity.html) locally, or append `?zero` to start with zero counts. Edit a sample count, then select **Cover Home** and **Home** to preview the new tile art and positions. [The original grid](preview/index.html) is an earlier design. The mockups never connect to a TV. For browser tests, use Node.js 22 and Playwright with Chromium. For example, from the repository root:
 
 ```sh
 npm install --prefix .local/browser --no-save --package-lock=false playwright

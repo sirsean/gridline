@@ -1,12 +1,13 @@
 """Device recovery must follow the same TV and Android user across LAN changes."""
 
 import hashlib
+import json
 from pathlib import Path
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from tv_device import identify
+from tv_device import home_snapshot, identify
 
 
 class IdentityTests(unittest.TestCase):
@@ -37,3 +38,22 @@ class IdentityTests(unittest.TestCase):
         self.props["ro.product.manufacturer"] = "TCL"
         with self.assertRaisesRegex(RuntimeError, "requires an Amazon"):
             identify(self.shell, fire=True)
+
+
+class SnapshotTests(unittest.TestCase):
+    def test_explicit_probe_distinguishes_recorded_and_published_usage(self):
+        state = {"recorded": {"other": 1}, "tiles": [{"count": 80, "level": 50}]}
+
+        def shell(*args):
+            self.assertEqual(args, ("dumpsys", "activity", "launcher", "gridline-test"))
+            return "ACTIVITY launcher\n    GRIDLINE_HOME_SNAPSHOT " + json.dumps(state)
+
+        self.assertEqual(home_snapshot(shell, "launcher"), state)
+        state["tiles"][0]["level"] = 0
+        with self.assertRaisesRegex(AssertionError, "appearance"):
+            home_snapshot(shell, "launcher")
+
+    def test_missing_or_duplicate_snapshot_cannot_be_used_for_reset(self):
+        for output in ["ACTIVITY launcher", "GRIDLINE_HOME_SNAPSHOT {}\n" * 2]:
+            with self.assertRaisesRegex(AssertionError, "exactly one"):
+                home_snapshot(lambda *args: output, "launcher")

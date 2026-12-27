@@ -12,13 +12,10 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.media.tv.TvContract;
@@ -49,6 +46,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -65,9 +64,7 @@ import java.util.concurrent.Executors;
 /** Offline home screen. A visible Home snapshot is never rebound or reordered. */
 public abstract class BaseHomeActivity extends Activity {
     private static final String TAG = "SirseanHome";
-    private static final int BG = Color.rgb(8, 10, 11),
-            PANEL = Color.rgb(17, 20, 21),
-            LINE = Color.rgb(41, 45, 43);
+    private static final int BG = Color.rgb(8, 10, 11);
     private static final int YELLOW = Color.rgb(244, 222, 23),
             WHITE = Color.rgb(236, 239, 230),
             MUTED = Color.rgb(145, 153, 145);
@@ -87,6 +84,7 @@ public abstract class BaseHomeActivity extends Activity {
     private List<PopularityLayout.Placement> homeNavigation = Collections.emptyList();
     private Catalog catalog, pendingCatalog;
     private FrameLayout root, homeGrid;
+    private PulseBackdrop backdrop;
     private LinearLayout body;
     private ScrollView scroll;
     private TextView clock, date, settings;
@@ -242,6 +240,7 @@ public abstract class BaseHomeActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        backdrop.setActive(ready);
         handler.removeCallbacks(clockTick);
         handler.post(clockTick);
         overridePendingTransition(0, 0);
@@ -252,6 +251,7 @@ public abstract class BaseHomeActivity extends Activity {
     @Override
     protected void onPause() {
         resumed = false;
+        backdrop.setActive(false);
         handler.removeCallbacks(clockTick);
         super.onPause();
     }
@@ -268,6 +268,7 @@ public abstract class BaseHomeActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        backdrop.setActive(false);
         loadGeneration++;
         handler.removeCallbacksAndMessages(null);
         if (packageReceiverRegistered) unregisterReceiver(packages);
@@ -320,7 +321,8 @@ public abstract class BaseHomeActivity extends Activity {
 
     private void buildChrome() {
         root = new FrameLayout(this);
-        root.addView(new Backdrop(), new FrameLayout.LayoutParams(-1, -1));
+        backdrop = new PulseBackdrop(this);
+        root.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout layout = column();
         layout.setPadding(dp(48), dp(28), dp(48), dp(18));
         root.addView(layout, new FrameLayout.LayoutParams(-1, -1));
@@ -425,6 +427,7 @@ public abstract class BaseHomeActivity extends Activity {
                                     popularity = new PopularitySession(state);
                                     commitHiddenHome();
                                     ready = true;
+                                    backdrop.setActive(resumed);
                                     popularity.setVisible(started);
                                     root.getViewTreeObserver()
                                             .removeOnPreDrawListener(firstFrameGate);
@@ -681,7 +684,7 @@ public abstract class BaseHomeActivity extends Activity {
 
     private final class Tile extends FrameLayout {
         private Entry entry;
-        private final TextView number, label;
+        private final TextView label;
         private final ImageView icon;
         private final TileSurface surface;
 
@@ -692,14 +695,8 @@ public abstract class BaseHomeActivity extends Activity {
             setTag(entry.id);
             setFocusable(true);
             setClickable(true);
-            surface = new TileSurface();
+            surface = new TileSurface(BaseHomeActivity.this);
             addView(surface, new FrameLayout.LayoutParams(-1, -1));
-            number = text("0", 8, MUTED, true);
-            number.setTag("open-count");
-            FrameLayout.LayoutParams np =
-                    new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
-            np.setMargins(0, dp(12), dp(14), 0);
-            addView(number, np);
             icon = new ImageView(BaseHomeActivity.this);
             FrameLayout.LayoutParams ip =
                     new FrameLayout.LayoutParams(dp(compact ? 28 : 36), dp(compact ? 28 : 36));
@@ -713,10 +710,8 @@ public abstract class BaseHomeActivity extends Activity {
             addView(label, lp);
             setOnFocusChangeListener(
                     (v, f) -> {
-                        surface.focused = f;
-                        surface.invalidate();
+                        surface.setSelected(f);
                         label.setTextColor(f ? BG : WHITE);
-                        number.setTextColor(f ? BG : MUTED);
                     });
             setOnClickListener(
                     v -> {
@@ -737,8 +732,7 @@ public abstract class BaseHomeActivity extends Activity {
             boolean utility =
                     entry.id.equals(PopularityLayout.ALL_APPS) || entry.id.equals("input-settings");
             label.setText(entry.name);
-            number.setText(Long.toString(count));
-            number.setVisibility(utility ? View.GONE : View.VISIBLE);
+            surface.setOpens(utility ? 0 : count);
             if (changed || icon.getDrawable() == null) {
                 Drawable drawable = entry.icon == null ? getDrawable(R.drawable.input) : entry.icon;
                 Drawable.ConstantState state = drawable.getConstantState();
@@ -748,9 +742,6 @@ public abstract class BaseHomeActivity extends Activity {
             setContentDescription(
                     entry.name
                             + (pins.contains(entry.id) ? ", pinned" : "")
-                            + (utility
-                                    ? ""
-                                    : ", " + count + " " + getString(R.string.open_count_label))
                             + ", hold OK for options");
         }
     }
@@ -788,10 +779,10 @@ public abstract class BaseHomeActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle("Home")
                 .setItems(
-                        new String[] {"Reset open counts"},
+                        new String[] {"Reset usage history"},
                         (d, n) ->
                                 new AlertDialog.Builder(this)
-                                        .setTitle("Reset all open counts?")
+                                        .setTitle("Reset usage history and positions?")
                                         .setPositiveButton(
                                                 "Reset",
                                                 (dialog, which) -> {
@@ -799,8 +790,8 @@ public abstract class BaseHomeActivity extends Activity {
                                                     savePopularity();
                                                     Toast.makeText(
                                                                     this,
-                                                                    "Counts reset for the next Home"
-                                                                            + " visit",
+                                                                    "History reset for the next"
+                                                                            + " Home visit",
                                                                     Toast.LENGTH_SHORT)
                                                             .show();
                                                 })
@@ -933,8 +924,21 @@ public abstract class BaseHomeActivity extends Activity {
         return super.onKeyDown(code, event);
     }
 
-    // Collect the rendered view state only on demand for device diagnostics.
-    protected final JSONObject homeDiagnostics() throws JSONException {
+    // TV checks can inspect history without putting counts in the UI or routine activity dumps.
+    @Override
+    public void dump(String prefix, FileDescriptor fd, PrintWriter out, String[] args) {
+        if (args == null || args.length != 1 || !"gridline-test".equals(args[0])) {
+            super.dump(prefix, fd, out, args);
+            return;
+        }
+        try {
+            out.println(prefix + "GRIDLINE_HOME_SNAPSHOT " + homeDiagnostics());
+        } catch (JSONException error) {
+            out.println(prefix + "GRIDLINE_HOME_SNAPSHOT_ERROR " + error);
+        }
+    }
+
+    private JSONObject homeDiagnostics() throws JSONException {
         JSONObject data = new JSONObject();
         data.put("ready", ready);
         data.put("started", started);
@@ -954,7 +958,8 @@ public abstract class BaseHomeActivity extends Activity {
             JSONObject item = new JSONObject();
             item.put("id", tile.entry.id);
             item.put("name", tile.label.getText());
-            item.put("count", Long.parseLong(tile.number.getText().toString()));
+            item.put("count", renderedSnapshot.count(tile.entry.id));
+            item.put("level", tile.surface.level());
             item.put("focused", tile.hasFocus());
             item.put(
                     "bounds",
@@ -969,38 +974,6 @@ public abstract class BaseHomeActivity extends Activity {
         }
         data.put("tiles", tiles);
         return data;
-    }
-
-    private final class Backdrop extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        private final Bitmap wallpaper =
-                BitmapFactory.decodeResource(getResources(), R.drawable.trace_bus_lines);
-        private final RectF wallpaperBounds = new RectF();
-
-        Backdrop() {
-            super(BaseHomeActivity.this);
-            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        }
-
-        @Override
-        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-            super.onSizeChanged(w, h, oldw, oldh);
-            float scale =
-                    Math.max((float) w / wallpaper.getWidth(), (float) h / wallpaper.getHeight());
-            float width = wallpaper.getWidth() * scale, height = wallpaper.getHeight() * scale;
-            wallpaperBounds.set(
-                    (w - width) / 2, (h - height) / 2, (w + width) / 2, (h + height) / 2);
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            c.drawBitmap(wallpaper, null, wallpaperBounds, paint);
-            paint.setStrokeWidth(dp(.5f));
-            paint.setColor(Color.rgb(63, 60, 24));
-            c.drawLine(dp(48), dp(130), getWidth() - dp(48), dp(130), paint);
-            paint.setColor(YELLOW);
-            c.drawRect(dp(48), dp(130), dp(100), dp(131), paint);
-        }
     }
 
     private final class Wordmark extends View {
@@ -1031,40 +1004,6 @@ public abstract class BaseHomeActivity extends Activity {
             paint.setTextSize(dp(29));
             paint.setTextAlign(Paint.Align.CENTER);
             c.drawText("sirsean", w / 2, (h - paint.ascent() - paint.descent()) / 2, paint);
-        }
-    }
-
-    private final class TileSurface extends View {
-        boolean focused;
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
-
-        TileSurface() {
-            super(BaseHomeActivity.this);
-            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight(), cut = dp(10), inset = dp(1);
-            path.reset();
-            path.moveTo(inset, inset);
-            path.lineTo(w - cut, inset);
-            path.lineTo(w - inset, cut);
-            path.lineTo(w - inset, h - inset);
-            path.lineTo(cut, h - inset);
-            path.lineTo(inset, h - cut);
-            path.close();
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(focused ? YELLOW : PANEL);
-            c.drawPath(path, paint);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(dp(1));
-            paint.setColor(focused ? YELLOW : LINE);
-            c.drawPath(path, paint);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(focused ? BG : YELLOW);
-            c.drawRect(dp(16), h - dp(10), dp(36), h - dp(9), paint);
         }
     }
 }

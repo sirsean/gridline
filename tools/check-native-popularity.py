@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the actual Java layout, history and redirect policies outside Android."""
+"""Run the Java layout, tile, history, wallpaper and redirect policies outside Android."""
 
 import subprocess
 import tempfile
@@ -15,8 +15,15 @@ def main():
         shared / "PopularityLayout.java",
         shared / "PopularitySession.java",
         shared / "OpenHistory.java",
+        shared / "TileStyle.java",
+        shared / "WallpaperPulse.java",
     ]
-    tests = ["dev.gridline.shared.PopularityPolicyTest", "dev.gridline.shared.PopularityDecayTest"]
+    tests = [
+        "dev.gridline.shared.PopularityPolicyTest",
+        "dev.gridline.shared.PopularityDecayTest",
+        "dev.gridline.shared.TileStyleTest",
+        "dev.gridline.shared.WallpaperPulseTest",
+    ]
     if variant == "firetv":
         sources.append(ROOT / "firetv/src/dev/gridline/firetv/HomeRedirectPolicy.java")
         tests.append("dev.gridline.firetv.HomeRedirectPolicyTest")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise real Fire TV counters without suppressing the Home accessibility service.
+"""Exercise Fire TV usage tracking without suppressing the Home accessibility service.
 
 The basic phase requires zero initial history and opens the visible Reset dialog.
 After confirming Reset with the remote, finish checks deferred reset and zero handoff.
@@ -12,7 +12,7 @@ from pathlib import Path
 import time
 
 import fire_tv as fire
-from tv_device import identify
+from tv_device import home_snapshot, identify
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,18 +45,7 @@ def main():
         print("PASS " + name, flush=True)
 
     def snapshot():
-        output = adb.shell("dumpsys", "activity", fire.ACTIVITY)
-        line = next(
-            (
-                line.partition("SIRSEAN_FIRE_SNAPSHOT ")[2]
-                for line in output.splitlines()
-                if "SIRSEAN_FIRE_SNAPSHOT " in line
-            ),
-            None,
-        )
-        if line is None:
-            raise AssertionError("Missing Fire TV activity diagnostics")
-        return json.loads(line)
+        return home_snapshot(adb.shell, fire.ACTIVITY)
 
     def tiles(state):
         return {t["id"]: t for t in state["tiles"] if not t["id"].startswith("@")}

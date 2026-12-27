@@ -10,7 +10,7 @@
 button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:24px;align-items:start}
 .viewport{position:relative;overflow:hidden;background:var(--bg)}
-.tv{width:1920px;height:1080px;position:relative;transform-origin:top left;font-family:Share,monospace;background-color:var(--bg);background-image:linear-gradient(#141817 1px,transparent 1px),linear-gradient(90deg,#141817 1px,transparent 1px);background-size:64px 64px;color:var(--text)}
+.tv{width:1920px;height:1080px;position:relative;transform-origin:top left;font-family:Share,monospace;background:#000 url('../shared/res/drawable-nodpi/trace_bus_lines.png') center/cover no-repeat;color:var(--text)}
 .home{padding:56px 96px 36px;height:100%}header{height:88px;display:flex;align-items:center;justify-content:space-between}
 .wordmark{width:308px;height:72px;display:grid;place-items:center;background:var(--yellow);color:var(--bg);font:bold 58px Share,monospace;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
 .time{text-align:right;font-size:46px;letter-spacing:3px}.date{display:block;font-size:16px;color:var(--muted);margin-top:4px}
@@ -19,10 +19,16 @@ nav:after{content:'';position:absolute;bottom:-2px;left:0;width:104px;height:3px
 nav button{background:none;border:0;padding:18px 28px;font:22px Share,monospace;letter-spacing:2px;color:var(--muted)}
 nav button:first-child{color:var(--yellow)}nav button:last-child{margin-left:auto}nav button:focus-visible{background:var(--yellow);color:var(--bg);outline:none}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,190px);gap:24px;margin-top:36px;padding:6px}
-.card{position:relative;isolation:isolate;border:0;background:#292d2b;color:var(--text);padding:28px 30px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
-.card:before{content:'';position:absolute;inset:2px;background:#111415;clip-path:inherit;z-index:-1}.card:after{content:'';position:absolute;bottom:16px;left:30px;width:40px;height:2px;background:var(--yellow)}
-.card:focus{background:var(--yellow);color:var(--bg);outline:none}.card:focus:before{background:var(--yellow)}.card:focus:after{background:var(--bg)}
-.count{position:absolute;right:26px;top:20px;color:var(--muted);font-size:19px}.card:focus .count{color:var(--bg)}
+.card{position:relative;isolation:isolate;border:0;background:none;color:var(--text);padding:28px 32px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;--cyan:#46fff2;--pink:#ff42ae;--b:0%;--branch:0;--junction:0;--lattice:0}
+.card::before,.card svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.card::before{content:'';clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,22px 100%,0 calc(100% - 22px));background:linear-gradient(60deg,color-mix(in srgb,#95225fca var(--b),#23172eca),color-mix(in srgb,#092036d5 var(--b),#08111ed5),color-mix(in srgb,#00a29fb9 var(--b),#193443b9))}
+.card svg{fill:none;stroke:var(--cyan);stroke-width:1.15}
+.rim{stroke:color-mix(in srgb,var(--cyan) var(--b),#39515f)}
+.card:focus{--cyan:#081420;--pink:#98064e;color:var(--bg);outline:none}
+.card:focus::before{background:linear-gradient(60deg,#efb116fa,color-mix(in srgb,#fff146fa var(--b),#f4de17fa),color-mix(in srgb,#fff9adf7 var(--b),#ffd61df7))}
+.card .light{stroke:none;fill:white;opacity:var(--junction)}
+.card:focus .light{fill:var(--cyan)}
+.card:focus .rim{stroke:#fffa9a;stroke-width:1.8}
 .icon{display:grid;place-items:center;width:58px;height:58px;border-radius:10px;background:#202522;font:26px Share,monospace;color:var(--text)}
 .name{font:34px Share,monospace;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .youtube{background:#e1242c}.netflix{color:#ed1527;background:#141617;font-size:42px}.yttv{background:#eee;color:#e1242c;font-size:21px}.apple{font-size:22px}.disney{background:#152139;color:#b6d3ff}.mlb{background:#172c52;font-size:21px}.chsn{background:#191d25;font-size:19px}.prime{background:#18303c;color:#9eddf4;font-size:18px}.plex{color:#e5a00d;font-size:54px}.hdmi{color:var(--cyan);font-size:17px}.utility .icon{font-size:32px;color:var(--cyan)}
@@ -43,6 +49,18 @@ aside{background:#1b2021;border:1px solid #333b37;padding:20px}aside h1{font-siz
   <div class="home" id="home">
    <header><div class="wordmark">sirsean</div><div class="time"><span id="clock"></span><span class="date" id="date"></span></div></header>
    <nav><button id="home-nav">HOME</button><button id="apps-nav">ALL APPS</button><button id="inputs-nav">INPUTS</button><button id="settings-nav">SETTINGS /</button></nav>
+   <template id="circuits">
+    <svg viewBox="0 0 162 95" aria-hidden="true">
+     <path class="rim" d="M1 1H148L161 14V94H11L1 84Z"/>
+     <path d="M110 1H148L161 14V36" stroke-width="2" opacity="calc(66% + var(--b) * .34)"/>
+     <path d="M150 84l-4 5m-1-5l-4 5m-1-5l-4 5" stroke-width="2.5" opacity="calc(40% + var(--b) * .6)"/>
+     <path d="M1 64V84L11 94H45" stroke="var(--pink)" stroke-width="2" opacity="calc(55% + var(--b) * .45)"/>
+     <g class="primary" opacity="calc(42% + var(--b) * .58)"><path d="M161 27L144 10H108L98 20H82"/><circle cx="80" cy="20" r="2.45"/><circle class="light" cx="80" cy="20" r="1.35"/></g>
+     <g opacity="var(--branch)"><path d="M14 89H50L55 94" stroke="var(--pink)"/><path d="M161 35L141 15H111L96 30"/><circle cx="94" cy="32" r="2.45"/><circle class="light" cx="94" cy="32" r="1.35"/></g>
+     <g opacity="var(--junction)" stroke="var(--pink)"><path d="M161 45L136 20H116"/><circle cx="113" cy="20" r="2.45"/><circle class="light" cx="113" cy="20" r="1.35"/></g>
+     <g opacity="var(--lattice)"><path d="M145 29H129L122 36H111"/><circle cx="108" cy="36" r="2.45"/><circle class="light" cx="108" cy="36" r="1.35"/></g>
+    </svg>
+   </template>
    <div class="grid" id="grid" aria-label="Favorites ordered by distance from center"></div>
    <footer>HOLD OK / OPTIONS</footer>
   </div>
@@ -51,29 +69,29 @@ aside{background:#1b2021;border:1px solid #333b37;padding:20px}aside h1{font-siz
  </main></div>
  <aside>
   <h1>Center-first sketch</h1>
-  <p class="small">Example counts only. This simulation does not connect to the TV or measure your real usage.</p>
+  <p class="small">These sample counts control the brightness and detail of each tile. The effect peaks at 50 opens. This preview runs offline.</p>
   <div class="controls"><button id="home-control">Home</button><button id="hide-control">Cover Home</button><button id="reset-control">Reset</button></div>
   <div class="status" id="status" role="status"></div>
-  <p class="small">Click a tile to simulate an open, then return Home. Or edit a count: the visible layout stays frozen until Home is covered.</p>
+  <p class="small">Click a tile to simulate an open, then return Home. After editing a count, choose Cover Home and then Home to see the result.</p>
   <div class="counter-list" id="counter-list"></div>
   <p class="small" id="average"></p>
-  <p class="small">Arrow keys move; Enter opens; Escape returns Home. Apps within the same distance group keep their positions.</p>
+  <p class="small">Use arrows to move, Enter to open and Escape to return Home. Apps within the same distance group keep their positions.</p>
  </aside>
 </div>
 <script src="popularity-model.js"></script>
 <script>
 'use strict';
 const examples=[
- {id:'youtube',name:'YouTube',icon:'▶',cls:'youtube',count:128},
- {id:'yttv',name:'YouTube TV',icon:'TV',cls:'yttv',count:91},
- {id:'netflix',name:'Netflix',icon:'N',cls:'netflix',count:75},
- {id:'apple',name:'Apple TV',icon:'tv+',cls:'apple',count:41},
- {id:'disney',name:'Disney+',icon:'D+',cls:'disney',count:34},
- {id:'mlb',name:'MLB',icon:'MLB',cls:'mlb',count:25},
- {id:'chsn',name:'CHSN',icon:'CHSN',cls:'chsn',count:21},
- {id:'prime',name:'Prime Video',icon:'prime',cls:'prime',count:17},
- {id:'plex',name:'Plex',icon:'›',cls:'plex',count:13},
- {id:'hdmi',name:'HDMI 1',icon:'HDMI',cls:'hdmi',count:8},
+ {id:'youtube',name:'YouTube',icon:'▶',cls:'youtube',count:50},
+ {id:'yttv',name:'YouTube TV',icon:'TV',cls:'yttv',count:40},
+ {id:'netflix',name:'Netflix',icon:'N',cls:'netflix',count:28},
+ {id:'apple',name:'Apple TV',icon:'tv+',cls:'apple',count:18},
+ {id:'disney',name:'Disney+',icon:'D+',cls:'disney',count:14},
+ {id:'mlb',name:'MLB',icon:'MLB',cls:'mlb',count:9},
+ {id:'chsn',name:'CHSN',icon:'CHSN',cls:'chsn',count:6},
+ {id:'prime',name:'Prime Video',icon:'prime',cls:'prime',count:3},
+ {id:'plex',name:'Plex',icon:'›',cls:'plex',count:1},
+ {id:'hdmi',name:'HDMI 1',icon:'HDMI',cls:'hdmi',count:0},
 ];
 const {Session,neighbor}=SirseanPopularity;
 const byId=new Map(examples.map(a=>[a.id,a]));
@@ -87,7 +105,6 @@ let painted=null;
 let panelFocus=null;
 function makeCard(app){
  const card=document.createElement('button');card.className='card';card.dataset.app=app.id;
- const number=document.createElement('span');number.className='count';card.append(number);
  const icon=document.createElement('span');icon.className='icon '+app.cls;icon.textContent=app.icon;card.append(icon);
  const name=document.createElement('span');name.className='name';name.textContent=app.name;card.append(name);
  card.onclick=()=>openApp(app.id);grid.append(card);cards.set(app.id,card);
@@ -96,13 +113,19 @@ examples.forEach(makeCard);
 const all=document.createElement('button');all.className='card utility';all.dataset.app='all-apps';all.style.gridRow='3';all.style.gridColumn='4';
 all.innerHTML='<span class="icon">▦</span><span class="name">All Apps</span>';all.onclick=()=>showCover('All Apps','apps');grid.append(all);
 cards.set('all-apps',all);
+const circuit=document.querySelector('#circuits');
+for(const card of cards.values())card.prepend(circuit.content.cloneNode(true));
 function paint(snapshot){
  if(painted && cover.hidden)throw new Error('A visible layout must never be replaced');
  for(const p of snapshot){
   const card=cards.get(p.id);card.style.gridRow=String(p.row+1);card.style.gridColumn=String(p.col+1);
   card.dataset.row=p.row;card.dataset.col=p.col;card.dataset.distance=p.distance;
-  card.querySelector('.count').textContent=String(p.count);
-  card.setAttribute('aria-label',byId.get(p.id).name+', '+p.count+' opens');
+  const fade=(start,end)=>Math.min(1,Math.max(0,(p.count-start)/(end-start)));
+  card.style.setProperty('--b',Math.sqrt(fade(0,50))*100+'%');
+  card.style.setProperty('--branch',fade(0,12));
+  card.style.setProperty('--junction',fade(8,30));
+  card.style.setProperty('--lattice',fade(22,50));
+  card.setAttribute('aria-label',byId.get(p.id).name);
  }
  painted=snapshot;
  const total=snapshot.reduce((s,p)=>s+p.count,0),moves=snapshot.reduce((s,p)=>s+p.count*p.distance,0);
@@ -112,7 +135,7 @@ function updateInputs(){for(const [id,input] of inputs)input.value=session.count
 function showCover(title,kind){
  sidePanel.hidden=true;
  cover.hidden=false;home.inert=true;document.querySelector('#cover-title').textContent=title;
- // The cover is fully opaque before any tile coordinates or counts are changed.
+ // The cover is fully opaque before any tile coordinates or details are changed.
  paint(session.hide());
  const list=document.querySelector('#cover-list');list.replaceChildren();
  if(kind==='apps'||kind==='inputs')for(const app of examples.filter(a=>kind==='apps'||a.cls==='hdmi')){
@@ -171,7 +194,7 @@ function fit(){const viewport=document.querySelector('#viewport'),scale=viewport
 function clock(){const now=new Date();document.querySelector('#clock').textContent=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});document.querySelector('#date').textContent=now.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}).toUpperCase()}
 addEventListener('resize',fit);fit();clock();setInterval(clock,60000);
 paint(session.published);session.show();cards.get(session.centerId()).focus();
-document.querySelector('#status').textContent='Example history loaded. Start in the center; change a count to test the frozen layout.';
+document.querySelector('#status').textContent='Example history loaded. Select a tile or edit a count to try it out.';
 // Read-only inspection hook for the local browser checks.
 window.popularityDemo={session,showHome,openApp,showCover};
 </script>
