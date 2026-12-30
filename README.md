@@ -5,7 +5,7 @@ Gridline is a native Android TV launcher. It appears on the TV as **sirsean**. U
 | Build | Package | Version | Target SDK | Signed output |
 | --- | --- | --- | --- | --- |
 | [Google TV](googletv/) | `dev.gridline.launcher` | 0.4.0 (5) | 35 | `build/sirsean-google-tv.apk` |
-| [Fire TV](firetv/) | `dev.gridline.firetv` | 0.4.0 (4) | 30 | `build/sirsean-firetv.apk` |
+| [Fire TV](firetv/) | `dev.gridline.firetv` | 0.4.1 (5) | 30 | `build/sirsean-firetv.apk` |
 
 Both builds support API 26 and up. Each keeps its own preferences and usage history. See [AGENTS.md](AGENTS.md) for the development workflow, tests, TV connections, installation and recovery.
 
@@ -14,7 +14,7 @@ Both builds support API 26 and up. Each keeps its own preferences and usage hist
 - **Arrows and OK** navigate and open tiles. **Back** returns to Home.
 - **Hold OK or press Menu on an app** to pin, unpin, hide, or open app info. All Apps has a control to restore hidden apps.
 - **Hold OK on Home or Settings** to choose **Reset usage history** and clear learned positions. Menu also works with a header control focused. Reset preserves favorites.
-- **Inputs** prefers CEC entries over duplicate HDMI ports. Some TVs reserve input switching for the physical Input button.
+- **Inputs** prefers CEC entries over duplicate HDMI ports. The [Fire TV configuration](firetv/README.md#ps5-shortcut) pins HDMI 1 as **PS5**. Some TVs reserve input switching for the physical Input button.
 
 The highest-ranked favorite starts in the center. The next four are one arrow away. Apps keep their slots when they stay at the same distance. Only successful launcher-initiated app or input requests count. Settings, dedicated remote app buttons, and Home presses do not. Changes appear after Home is fully hidden so tiles never move under the remote cursor.
 

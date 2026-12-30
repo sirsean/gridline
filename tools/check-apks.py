@@ -43,8 +43,24 @@ def inspect(variant):
         ".HomeActivity" in manifest and "android.intent.category.HOME" in manifest, "missing Home activity"
     )
     require(("FireHomeService" in manifest) == (variant == "firetv"), "wrong redirect service declaration")
+    require((".Ps5Activity" in manifest) == (variant == "firetv"), "wrong HDMI viewer declaration")
+    if variant == "firetv":
+        viewer = next(block for block in manifest.split("E: activity ") if ".Ps5Activity" in block)
+        require(
+            re.search(r"android:exported\(\w+\)=false", viewer.split("E: service")[0]),
+            "PS5 viewer must not be exported",
+        )
     resources = run("aapt2", "dump", "resources", apk)
     require("string/open_count_label" not in resources, "obsolete open count label")
+    for item in (
+        "drawable/ps5",
+        "string/ps5_input",
+        "input:com.mediatek.tis/.HdmiInputService/HW2",
+        '"PS5"',
+    ):
+        require(
+            (item in resources) == (variant == "firetv"), f"wrong PS5 resource set for {variant}: {item}"
+        )
     with zipfile.ZipFile(apk) as archive:
         files = archive.namelist()
         for name in ["share_tech_mono.ttf", "share_tech_mono_ofl.txt", "icon.png", "banner.png"]:
@@ -55,6 +71,10 @@ def inspect(variant):
         has_service = "res/xml/fire_home_service.xml" in files
         require(has_service == (variant == "firetv"), "wrong redirect service resource")
         dex = archive.read("classes.dex")
+        require(
+            (b"Ldev/gridline/firetv/Ps5Activity;" in dex) == (variant == "firetv"),
+            "wrong PS5 viewer implementation",
+        )
         require(b"open-count" not in dex, "obsolete numeric tile counter")
         for name in ("OpenHistory", "PulseBackdrop", "WallpaperPulse", "TileStyle", "TileSurface"):
             require(f"Ldev/gridline/shared/{name};".encode() in dex, f"missing shared {name}")

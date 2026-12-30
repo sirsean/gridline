@@ -475,6 +475,20 @@ public abstract class BaseHomeActivity extends Activity {
         return new Catalog(result, inputEntries());
     }
 
+    // A platform may bind a shortcut to a physical jack even when a CEC child appears.
+    protected boolean preferPhysicalInput(String inputId) {
+        return false;
+    }
+
+    protected Drawable inputIcon(TvInputInfo input) {
+        return input.loadIcon(this);
+    }
+
+    protected Intent inputIntent(String inputId) {
+        return new Intent(
+                Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(inputId));
+    }
+
     private List<Entry> inputEntries() {
         List<Entry> result = new ArrayList<>();
         TvInputManager manager = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
@@ -483,11 +497,13 @@ public abstract class BaseHomeActivity extends Activity {
                 List<TvInputInfo> list = manager.getTvInputList();
                 for (TvInputInfo input : list) {
                     if (!input.isPassthroughInput() || input.isHidden(this)) continue;
+                    if (input.getParentId() != null && preferPhysicalInput(input.getParentId()))
+                        continue;
                     boolean child = false;
                     for (TvInputInfo other : list)
                         if (input.getId().equals(other.getParentId()) && !other.isHidden(this))
                             child = true;
-                    if (child) continue;
+                    if (child && !preferPhysicalInput(input.getId())) continue;
                     CharSequence label = input.loadCustomLabel(this);
                     if (label == null) label = input.loadLabel(this);
                     String id = "input:" + input.getId();
@@ -495,11 +511,8 @@ public abstract class BaseHomeActivity extends Activity {
                             new Entry(
                                     id,
                                     displayName(id, label),
-                                    new Intent(
-                                            Intent.ACTION_VIEW,
-                                            TvContract.buildChannelUriForPassthroughInput(
-                                                    input.getId())),
-                                    input.loadIcon(this)));
+                                    inputIntent(input.getId()),
+                                    inputIcon(input)));
                 }
             } catch (RuntimeException ignored) {
             }

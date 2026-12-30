@@ -166,7 +166,9 @@ def main():
     ):
         raise AssertionError("Refusing QA/reset over existing nonzero history")
     (args.output / "initial.json").write_text(json.dumps(initial, indent=2))
-    check("Eight favorites begin with zero counts", len(tiles(initial)) == 8, counts(initial))
+    check("Nine favorites begin with zero counts", len(tiles(initial)) == 9, counts(initial))
+    ps5 = [t["id"] for t in initial["tiles"] if t["name"] == "PS5"]
+    check("PS5 is pinned once to HDMI 1", ps5 == ["input:com.mediatek.tis/.HdmiInputService/HW2"], ps5)
     prime = next((t["id"] for t in initial["tiles"] if t["name"] == "Prime Video"), None)
     check("Prime Video is pinned on Home", prime is not None)
     check("Initial focus is the center favorite", focus(initial) == initial["center"])

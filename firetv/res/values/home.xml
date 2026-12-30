@@ -1,6 +1,8 @@
 <resources>
     <integer name="default_home_revision">1</integer>
     <string name="prime_video_package" translatable="false">com.amazon.firebat</string>
+    <!-- TCL 55S551F: HDMI 1 is HW2. The CEC child ID can change with console power. -->
+    <string name="ps5_input" translatable="false">input:com.mediatek.tis/.HdmiInputService/HW2</string>
     <string-array name="default_pins">
         <item>com.amazon.firetv.youtube</item>
         <item>com.amazon.firetv.youtube.tv</item>
@@ -10,6 +12,7 @@
         <item>com.chsn</item>
         <item>com.plexapp.android</item>
         <item>@string/prime_video_package</item>
+        <item>@string/ps5_input</item>
     </string-array>
     <string-array name="default_pin_labels">
         <item>YouTube</item>
@@ -20,5 +23,6 @@
         <item>CHSN</item>
         <item>Plex</item>
         <item>Prime Video</item>
+        <item>PS5</item>
     </string-array>
 </resources>

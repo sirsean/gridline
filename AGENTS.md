@@ -9,7 +9,7 @@ Use a Linux shell in the repository root. On this machine use Ubuntu-24.04 in WS
 | `shared/src/dev/gridline/shared/` | `BaseHomeActivity` owns the UI, app/input catalog, focus, favorites and lifecycle. `TileSurface` draws the translucent circuitry using `TileStyle` for brightness and detail. `PulseBackdrop` draws the wallpaper using `WallpaperPulse` for timing and colors. `OpenHistory` tracks dated launches and computes 30-day scores. `PopularityLayout` plans cells and navigation. `PopularitySession` freezes the published grid. `PopularityStore` coalesces AtomicFile writes off the UI thread. |
 | `shared/res/` | C3 Bus Lines wallpaper, icons, banner, font, license, drawables and theme. |
 | `googletv/` | Google manifest, default favorites and labels, and the stable `dev.gridline.launcher.HomeActivity` entry point. |
-| `firetv/` | Fire manifest, favorites, Prime Video migration, `dev.gridline.firetv.HomeActivity`, Home service, Settings redirect policy and service XML. |
+| `firetv/` | Fire manifest, favorites, Prime Video and PS5 migrations, HDMI 1 shortcut and logo, `dev.gridline.firetv.HomeActivity`, Home service, Settings redirect policy and service XML. |
 | `tools/`, `tests/`, `preview/` | Build, verification and ADB scripts, offline tests and independent browser design studies. |
 
 Edit shared behavior once. Each APK compiles `shared/src` plus one platform's `src`. Keep wallpaper rendering, usage tracking and their resources in `shared/`. Reserve platform overrides for differences in the OS, app catalog and Home integration. AAPT2 overlays `<variant>/res` on `shared/res` and generates `dev.gridline.shared.R`. Each platform owns a complete manifest and keeps its installed `.HomeActivity` component.
@@ -108,7 +108,7 @@ Use only for explicitly requested QA on a device with disposable, zero history. 
 # Google TV, ten default favorites. Includes automatic reset.
 python3 tools/check-tv-popularity.py --device "$GOOGLE_TV"
 
-# Fire TV, eight default favorites. The inspect phase alone reads diagnostics.
+# Fire TV, nine default favorites including PS5. The inspect phase alone reads diagnostics.
 python3 tools/check-fire-tv-popularity.py --device "$FIRE_TV" --phase inspect
 python3 tools/check-fire-tv-popularity.py --device "$FIRE_TV" --phase basic
 # Confirm the visible Reset dialog on the TV before finishing.
