@@ -13,27 +13,40 @@ public final class TileStyleTest {
         TileStyle previous = new TileStyle(Long.MIN_VALUE);
         check(previous.level == 0 && previous.brightness == 0, "Clamp before narrowing to int");
         check(
-                previous.branch == 0 && previous.junction == 0 && previous.lattice == 0,
-                "Quiet baseline");
+                previous.corner == 0
+                        && previous.trace == 0
+                        && previous.branch == 0
+                        && previous.accent == 0,
+                "No neon on unopened or utility tiles");
         for (int i = 1; i <= 50; i++) {
             TileStyle next = new TileStyle(i);
             check(
                     next.level == i && next.brightness > previous.brightness,
                     "Brightness increases at " + i);
             check(
-                    next.branch >= previous.branch
-                            && next.junction >= previous.junction
-                            && next.lattice >= previous.lattice,
+                    next.corner >= previous.corner
+                            && next.trace >= previous.trace
+                            && next.branch >= previous.branch
+                            && next.accent >= previous.accent,
                     "No loss of detail at " + i);
+            check(i < 5 ? next.trace == 0 : next.trace >= .4f, "First circuit at five opens");
+            check(
+                    i < 15 ? next.branch == 0 : next.branch >= .4f,
+                    "Second circuit at fifteen opens");
+            check(
+                    i < 25 ? next.accent == 0 : next.accent >= .4f,
+                    "Magenta reserved for frequent use");
             previous = next;
         }
-        check(new TileStyle(1).branch > 0 && new TileStyle(1).junction == 0, "First open");
-        check(new TileStyle(20).junction > 0 && new TileStyle(20).lattice == 0, "Middle range");
+        check(new TileStyle(1).corner >= .4f, "First open marks the bevel");
+        check(new TileStyle(4).brightness < .25f, "Occasional use stays subdued");
+        check(new TileStyle(15).brightness > .6f, "Regular use stands out");
         check(
                 previous.brightness == 1
+                        && previous.corner == 1
+                        && previous.trace == 1
                         && previous.branch == 1
-                        && previous.junction == 1
-                        && previous.lattice == 1,
+                        && previous.accent == 1,
                 "Full design at 50");
         check(new TileStyle(Long.MAX_VALUE).level == 50, "No visual overflow");
     }

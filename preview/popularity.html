@@ -19,16 +19,17 @@ nav:after{content:'';position:absolute;bottom:-2px;left:0;width:104px;height:3px
 nav button{background:none;border:0;padding:18px 28px;font:22px Share,monospace;letter-spacing:2px;color:var(--muted)}
 nav button:first-child{color:var(--yellow)}nav button:last-child{margin-left:auto}nav button:focus-visible{background:var(--yellow);color:var(--bg);outline:none}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,190px);gap:24px;margin-top:36px;padding:6px}
-.card{position:relative;isolation:isolate;border:0;background:none;color:var(--text);padding:28px 32px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;--cyan:#46fff2;--pink:#ff42ae;--b:0%;--branch:0;--junction:0;--lattice:0}
+.card{position:relative;isolation:isolate;border:0;background:none;color:var(--text);padding:28px 32px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;--cyan:#46fff2;--pink:#ff42ae;--b:0%;--corner:0;--trace:0;--branch:0;--accent:0}
 .card::before,.card svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
-.card::before{content:'';clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,22px 100%,0 calc(100% - 22px));background:linear-gradient(60deg,color-mix(in srgb,#95225fca var(--b),#23172eca),color-mix(in srgb,#092036d5 var(--b),#08111ed5),color-mix(in srgb,#00a29fb9 var(--b),#193443b9))}
-.card svg{fill:none;stroke:var(--cyan);stroke-width:1.15}
-.rim{stroke:color-mix(in srgb,var(--cyan) var(--b),#39515f)}
-.card:focus{--cyan:#081420;--pink:#98064e;color:var(--bg);outline:none}
-.card:focus::before{background:linear-gradient(60deg,#efb116fa,color-mix(in srgb,#fff146fa var(--b),#f4de17fa),color-mix(in srgb,#fff9adf7 var(--b),#ffd61df7))}
-.card .light{stroke:none;fill:white;opacity:var(--junction)}
-.card:focus .light{fill:var(--cyan)}
-.card:focus .rim{stroke:#fffa9a;stroke-width:1.8}
+.card::before{content:'';clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,22px 100%,0 calc(100% - 22px));background:linear-gradient(60deg,#101117ed,#11141aed,#191d23ed)}
+.card.used::before{background:linear-gradient(60deg,color-mix(in srgb,#682144ed calc(var(--accent) * 100%),#101421ed),color-mix(in srgb,#093c50ed var(--b),#0d1523ed),color-mix(in srgb,#009895e6 var(--b),#18293ee6))}
+.card svg{fill:none;stroke:var(--cyan);stroke-width:1.4}
+.rim{stroke:color-mix(in srgb,#309993 var(--b),#30353e);stroke-width:1}
+.card:focus{color:var(--bg);outline:none}
+.card:focus svg{stroke:#081420}
+.card:focus .corner,.card:focus .accent{stroke:#ba7910}
+.card:focus::before{background:linear-gradient(60deg,#f0bb15fb,#f4de17fb,#ffe657fb)}
+.card:focus .rim{stroke:#fff39a;stroke-width:1.8}
 .icon{display:grid;place-items:center;width:58px;height:58px;border-radius:10px;background:#202522;font:26px Share,monospace;color:var(--text)}
 .name{font:34px Share,monospace;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .youtube{background:#e1242c}.netflix{color:#ed1527;background:#141617;font-size:42px}.yttv{background:#eee;color:#e1242c;font-size:21px}.apple{font-size:22px}.disney{background:#152139;color:#b6d3ff}.mlb{background:#172c52;font-size:21px}.chsn{background:#191d25;font-size:19px}.prime{background:#18303c;color:#9eddf4;font-size:18px}.plex{color:#e5a00d;font-size:54px}.hdmi{color:var(--cyan);font-size:17px}.utility .icon{font-size:32px;color:var(--cyan)}
@@ -52,13 +53,10 @@ aside{background:#1b2021;border:1px solid #333b37;padding:20px}aside h1{font-siz
    <template id="circuits">
     <svg viewBox="0 0 162 95" aria-hidden="true">
      <path class="rim" d="M1 1H148L161 14V94H11L1 84Z"/>
-     <path d="M110 1H148L161 14V36" stroke-width="2" opacity="calc(66% + var(--b) * .34)"/>
-     <path d="M150 84l-4 5m-1-5l-4 5m-1-5l-4 5" stroke-width="2.5" opacity="calc(40% + var(--b) * .6)"/>
-     <path d="M1 64V84L11 94H45" stroke="var(--pink)" stroke-width="2" opacity="calc(55% + var(--b) * .45)"/>
-     <g class="primary" opacity="calc(42% + var(--b) * .58)"><path d="M161 27L144 10H108L98 20H82"/><circle cx="80" cy="20" r="2.45"/><circle class="light" cx="80" cy="20" r="1.35"/></g>
-     <g opacity="var(--branch)"><path d="M14 89H50L55 94" stroke="var(--pink)"/><path d="M161 35L141 15H111L96 30"/><circle cx="94" cy="32" r="2.45"/><circle class="light" cx="94" cy="32" r="1.35"/></g>
-     <g opacity="var(--junction)" stroke="var(--pink)"><path d="M161 45L136 20H116"/><circle cx="113" cy="20" r="2.45"/><circle class="light" cx="113" cy="20" r="1.35"/></g>
-     <g opacity="var(--lattice)"><path d="M145 29H129L122 36H111"/><circle cx="108" cy="36" r="2.45"/><circle class="light" cx="108" cy="36" r="1.35"/></g>
+     <path class="corner" stroke-width="2" opacity="var(--corner)"/>
+     <g class="trace" opacity="calc(var(--trace) * .85)"><path d="M161 36L140 15H113L101 27H88"/><circle cx="85" cy="27" r="3"/></g>
+     <g class="branch" opacity="calc(var(--branch) * .85)"><path d="M161 50L136 25H118L106 37"/><circle cx="104" cy="39" r="3"/></g>
+     <path class="accent" d="M1 69V84L11 94H42" stroke="var(--pink)" stroke-width="2" opacity="var(--accent)"/>
     </svg>
    </template>
    <div class="grid" id="grid" aria-label="Favorites ordered by distance from center"></div>
@@ -121,10 +119,16 @@ function paint(snapshot){
   const card=cards.get(p.id);card.style.gridRow=String(p.row+1);card.style.gridColumn=String(p.col+1);
   card.dataset.row=p.row;card.dataset.col=p.col;card.dataset.distance=p.distance;
   const fade=(start,end)=>Math.min(1,Math.max(0,(p.count-start)/(end-start)));
-  card.style.setProperty('--b',Math.sqrt(fade(0,50))*100+'%');
-  card.style.setProperty('--branch',fade(0,12));
-  card.style.setProperty('--junction',fade(8,30));
-  card.style.setProperty('--lattice',fade(22,50));
+  const reveal=(first,full)=>p.count < first ? 0 : .4 + .6*fade(first,full);
+  const brightness=.12*fade(0,1)+.38*fade(1,15)+.5*fade(1,50);
+  const reach=6+24*brightness;
+  card.classList.toggle('used',p.count>0);
+  card.style.setProperty('--b',brightness*100+'%');
+  card.style.setProperty('--corner',p.count > 0 ? .4 + .6*brightness : 0);
+  card.style.setProperty('--trace',reveal(5,10));
+  card.style.setProperty('--branch',reveal(15,24));
+  card.style.setProperty('--accent',reveal(25,50));
+  card.querySelector('.corner').setAttribute('d',`M${148-reach} 1H148L161 14V${14+reach}`);
   card.setAttribute('aria-label',byId.get(p.id).name);
  }
  painted=snapshot;

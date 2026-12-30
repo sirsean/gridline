@@ -66,11 +66,16 @@ async function browserChecks(){
     assert.equal(await page.locator(':focus').getAttribute('data-app'),'youtube');
     assert.equal(await page.locator('.card .count').count(),0);
     assert.equal(await page.locator('[data-app="youtube"]').getAttribute('aria-label'),'YouTube');
-    const opacity=id=>page.locator(`[data-app="${id}"] .primary`).evaluate(e=>Number(getComputedStyle(e).opacity));
-    assert.ok(await opacity('hdmi') < await opacity('mlb'));
-    assert.ok(await opacity('mlb') < await opacity('youtube'));
+    const litParts=id=>page.locator(`[data-app="${id}"] svg > :not(.rim)`).evaluateAll(parts=>
+      parts.filter(p=>Number(getComputedStyle(p).opacity)>0).map(p=>p.getAttribute('class')));
+    assert.deepEqual(await litParts('all-apps'),[]);
+    assert.deepEqual(await litParts('hdmi'),[]);
+    assert.deepEqual(await litParts('plex'),['corner']);
+    assert.deepEqual(await litParts('mlb'),['corner','trace']);
+    assert.deepEqual(await litParts('apple'),['corner','trace','branch']);
+    assert.deepEqual(await litParts('netflix'),['corner','trace','branch','accent']);
     await page.locator('#viewport').screenshot({path:path.resolve(__dirname,'../preview/popularity-concept.png')});
-    const snapshot=()=>page.locator('.card').evaluateAll(cards=>cards.map(c=>({id:c.dataset.app,row:c.style.gridRow,col:c.style.gridColumn,brightness:c.style.getPropertyValue('--b'),detail:c.style.getPropertyValue('--lattice')})));
+    const snapshot=()=>page.locator('.card').evaluateAll(cards=>cards.map(c=>({id:c.dataset.app,row:c.style.gridRow,col:c.style.gridColumn,brightness:c.style.getPropertyValue('--b'),detail:c.style.getPropertyValue('--accent')})));
     const before=await snapshot();
     await page.locator('[data-counter="plex"]').fill('1000');
     await page.locator('[data-counter="plex"]').dispatchEvent('change');

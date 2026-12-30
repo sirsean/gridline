@@ -14,6 +14,7 @@ final class TileSurface extends View {
     private static final int CYAN = 0xff46fff2;
     private static final int PINK = 0xffff42ae;
     private static final int INK = 0xff081420;
+    private static final int GOLD = 0xffba7910;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path face = new Path();
@@ -63,8 +64,7 @@ final class TileSurface extends View {
         glass = null;
     }
 
-    private int tint(int base, int neon) {
-        float b = style.brightness;
+    private static int tint(int base, int neon, float b) {
         return Color.argb(
                 Color.alpha(base),
                 Math.round(Color.red(base) * (1 - b) + Color.red(neon) * b),
@@ -73,18 +73,21 @@ final class TileSurface extends View {
     }
 
     private LinearGradient glass() {
-        int[] colors =
-                isSelected()
-                        ? new int[] {
-                            tint(0xfbedad0c, 0xffffc31f),
-                            tint(0xfaf4de17, 0xfffff146),
-                            tint(0xf7ffd61d, 0xfffff9ad)
-                        }
-                        : new int[] {
-                            tint(0xca23172e, 0xff95225f),
-                            tint(0xd508111e, 0xff092036),
-                            tint(0xb9193443, 0xff00a29f)
-                        };
+        // Give usage a large area of color that reads from across the room. Keep the
+        // label end dark and mute the wallpaper beneath even the quietest tiles.
+        int[] colors;
+        if (isSelected()) {
+            colors = new int[] {0xfbf0bb15, 0xfbf4de17, 0xfbffe657};
+        } else if (style.level == 0) {
+            colors = new int[] {0xed101117, 0xed11141a, 0xed191d23};
+        } else {
+            colors =
+                    new int[] {
+                        tint(0xed101421, 0xff682144, style.accent),
+                        tint(0xed0d1523, 0xff093c50, style.brightness),
+                        tint(0xe618293e, 0xff009895, style.brightness)
+                    };
+        }
         return new LinearGradient(0, height, width, 0, colors, null, Shader.TileMode.CLAMP);
     }
 
@@ -100,79 +103,51 @@ final class TileSurface extends View {
         paint.setShader(null);
 
         boolean focus = isSelected();
-        float b = style.brightness;
-        int trace = focus ? INK : CYAN;
-        int accent = focus ? 0xff98064e : PINK;
-        stroke(canvas, face, focus ? 0xfffffa9a : tint(0xff39515f, CYAN), 1, focus ? 1.8f : 1f);
-
-        // Cut corner, thin return rail and three inset vents at the foot of the tile.
-        path.rewind();
-        path.moveTo(1, height - 31);
-        path.lineTo(1, height - 11);
-        path.lineTo(11, height - 1);
-        path.lineTo(45, height - 1);
-        stroke(canvas, path, accent, .55f + .45f * b, 2);
-        path.rewind();
-        path.moveTo(14, height - 6);
-        path.lineTo(50, height - 6);
-        path.lineTo(55, height - 1);
-        stroke(canvas, path, accent, style.branch * .8f, 1);
-        path.rewind();
-        for (int i = 0; i < 3; i++) {
-            float x = width - 12 - i * 5;
-            path.moveTo(x, height - 11);
-            path.lineTo(x - 4, height - 6);
-        }
-        stroke(canvas, path, trace, .4f + .6f * b, 2.5f);
-
-        // New routes and their terminal pads fade in together from the upper right.
-        canvas.translate(width, 0);
-        path.rewind();
-        path.moveTo(-52, 1);
-        path.lineTo(-14, 1);
-        path.lineTo(-1, 14);
-        path.lineTo(-1, 36);
-        stroke(canvas, path, trace, .66f + .34f * b, 2);
-        path.rewind();
-        path.moveTo(-1, 27);
-        path.lineTo(-18, 10);
-        path.lineTo(-54, 10);
-        path.lineTo(-64, 20);
-        path.lineTo(-80, 20);
-        terminal(canvas, -82, 20, trace, .42f + .58f * b);
-
-        path.rewind();
-        path.moveTo(-1, 35);
-        path.lineTo(-21, 15);
-        path.lineTo(-51, 15);
-        path.lineTo(-66, 30);
-        terminal(canvas, -68, 32, trace, style.branch);
-
-        path.rewind();
-        path.moveTo(-1, 45);
-        path.lineTo(-26, 20);
-        path.lineTo(-46, 20);
-        terminal(canvas, -49, 20, accent, style.junction);
-
-        path.rewind();
-        path.moveTo(-17, 29);
-        path.lineTo(-33, 29);
-        path.lineTo(-40, 36);
-        path.lineTo(-51, 36);
-        terminal(canvas, -54, 36, trace, style.lattice);
+        int rim = focus ? 0xfffff39a : tint(0xff30353e, 0xff309993, style.brightness);
+        stroke(canvas, face, rim, 1, focus ? 1.8f : 1f);
+        if (style.level > 0) drawCircuit(canvas, focus);
         canvas.restore();
     }
 
-    private void terminal(Canvas canvas, float x, float y, int color, float opacity) {
-        if (opacity <= 0) return;
-        path.addCircle(x, y, 2.45f, Path.Direction.CW);
-        if (!isSelected()) stroke(canvas, path, color, .16f * opacity * style.brightness, 4);
-        stroke(canvas, path, color, opacity, 1.15f);
-        if (style.junction > 0) {
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(isSelected() ? color : Color.WHITE);
-            paint.setAlpha(Math.round(255 * opacity * style.junction));
-            canvas.drawCircle(x, y, 1.35f, paint);
+    private void drawCircuit(Canvas canvas, boolean focus) {
+        int trace = focus ? INK : CYAN;
+        if (style.accent > 0) {
+            path.rewind();
+            path.moveTo(1, height - 26);
+            path.lineTo(1, height - 11);
+            path.lineTo(11, height - 1);
+            path.lineTo(42, height - 1);
+            stroke(canvas, path, focus ? GOLD : PINK, style.accent, 2);
+        }
+
+        // The first visit lights only the bevel. Grow it along the rim with use.
+        canvas.translate(width, 0);
+        float reach = 6 + 24 * style.brightness;
+        path.rewind();
+        path.moveTo(-14 - reach, 1);
+        path.lineTo(-14, 1);
+        path.lineTo(-1, 14);
+        path.lineTo(-1, 14 + reach);
+        stroke(canvas, path, focus ? GOLD : CYAN, style.corner, 2);
+
+        if (style.trace > 0) {
+            path.rewind();
+            path.moveTo(-1, 36);
+            path.lineTo(-22, 15);
+            path.lineTo(-49, 15);
+            path.lineTo(-61, 27);
+            path.lineTo(-74, 27);
+            path.addCircle(-77, 27, 3, Path.Direction.CW);
+            stroke(canvas, path, trace, style.trace * .85f, 1.4f);
+        }
+        if (style.branch > 0) {
+            path.rewind();
+            path.moveTo(-1, 50);
+            path.lineTo(-26, 25);
+            path.lineTo(-44, 25);
+            path.lineTo(-56, 37);
+            path.addCircle(-58, 39, 3, Path.Direction.CW);
+            stroke(canvas, path, trace, style.branch * .85f, 1.4f);
         }
     }
 

@@ -20,7 +20,7 @@ The highest-ranked favorite starts in the center. The next four are one arrow aw
 
 The teal and magenta lines in the C3 Bus Lines wallpaper pulse at 40% strength on a six-second cycle. The pulse pauses when the launcher is hidden or the screen turns off, then continues where it left off. Both builds show the static wallpaper when Android animations are disabled.
 
-App and input tiles brighten and gain cyan and magenta circuit traces as you use them. The effect scales from zero to 50 opens in the last 30 days and fades as older opens expire. Exact counts stay out of tile text and accessibility labels. Yellow marks the remote selection.
+Apps and inputs you haven't opened in the last 30 days have a plain charcoal tile. The first open lights a cyan corner. As you use the app more, the tile shifts from blue to teal, with one circuit trace at five opens and a second at fifteen. A magenta accent appears at 25 opens. The effect peaks at 50 and recedes as older opens expire. Exact counts stay out of tile text and accessibility labels. Yellow marks the remote selection.
 
 Opens beyond 50 still influence ranking. A new open has full ranking weight, half at 15 days and zero at 30 days. An older favorite can have more opens and still rank below a recently used one.
 
